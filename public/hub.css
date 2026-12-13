@@ -1,0 +1,83 @@
+#ops :is(.top7,.top7>div,.context7,.tabs7,.counts7,.banner7,.head7,.box7 footer){display:flex;align-items:center;gap:12px}
+#ops .top7{justify-content:space-between;padding:11px max(calc((100% - 1280px)/2),4%);background:white;border-bottom:1px solid var(--line)}
+#ops .top7 .brand7{font-size:27px;line-height:1;font-weight:750;padding:0 0 0 18px;border:0;border-radius:0;border-left:1px solid var(--line);color:#ab351f}
+#ops .top7 span,#ops .top7 small,#ops .context7 small{font-weight:500;color:#6b5f67}
+#ops .hub7,#ops .context7{width:92%;max-width:1280px;margin:auto;padding:24px 0 50px}
+#ops .context7{padding:16px 0;flex-wrap:wrap;border-bottom:1px solid #e3dcd6;max-width:1360px}
+#ops .context7 select{width:auto;max-width:100%;font-weight:600}
+#ops .context7 b,#ops .tag7{background:#fae8d9;color:#963c1d;padding:5px 12px;border-radius:24px;font-size:12px}
+#ops .context7 [data-a=menus7]{display:none}
+#ops .banner7{background:radial-gradient(ellipse at 90% 130%,#663238,transparent 65%),#291c2c;color:#fff9f3;border-radius:23px;padding:32px 38px;position:relative;isolation:isolate;overflow:hidden;justify-content:space-between}
+#ops .banner7 svg{position:absolute;left:15%;width:48%;height:150%;opacity:.38;z-index:-1;transform:rotate(-12deg)}
+#ops .banner7 h1{font-size:30px;margin:5px 0}
+#ops .banner7 p{color:#f7e6dc;font-size:13px}
+#ops .banner7 small{color:#ffce8e;font-size:12px}
+#ops .counts7{background:#2b1f2de0;border:1px solid #ffffff25;border-radius:17px;gap:0;padding:16px 0;text-align:center}
+#ops .counts7 div{padding:0 22px;font-size:12px}
+#ops .counts7 div+div{border-right:1px solid #ffffff2a}
+#ops .counts7 strong{display:block;color:#ffd39b;font-size:28px;line-height:1.45;font-weight:550}
+#ops .tabs7{margin:14px 0 24px;border-bottom:1px solid #dfdad5;gap:6px;flex-wrap:wrap}
+#ops .tabs7 button:not(.primary){border:0;background:transparent;border-bottom:3px solid transparent;border-radius:0;padding:14px;color:#695f64}
+#ops .tabs7 .primary{margin-inline-start:auto}
+#ops .tabs7 button.selected,#ops .tabs7 button:not(.primary):hover{color:#ac371d;border-color:#b53a20}
+#ops .cols7{display:grid;grid-template-columns:minmax(0,2fr) minmax(310px,1fr);gap:24px}
+#ops .cards7{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,325px),1fr));gap:15px;margin-bottom:18px}
+#ops .hub7 :is(.box7,.leadBox){background:white;border:1px solid #e8e1db;margin:0 0 16px;border-radius:18px;padding:21px;box-shadow:0 5px 15px #321e2904;overflow-wrap:anywhere}
+#ops .hub7 .cards7 article{margin:0;display:flex;flex-direction:column;gap:14px}
+#ops .hub7 [hidden]{display:none!important}
+#ops .hub7 .head7 i{font:600 16px/45px Alexandria;text-align:center;color:#9e351c;background:#fceadf;border-radius:14px;width:45px;flex:none}
+#ops .hub7 article:nth-child(even) i{color:#4c3849;background:#eee9f0}
+#ops .hub7 .box7 small{display:block;color:#746a70;font-size:12px}
+#ops .box7 footer{margin-top:auto;padding-top:14px;border-top:1px solid #eee;flex-wrap:wrap;gap:7px}
+#ops .box7 .role7{justify-content:space-between;text-align:right;background:#faf8f5;border:none}
+#ops .box7 .role7:hover{background:#f9eded}
+#ops .box7 .item{border:0;border-top:1px solid #eee;border-radius:0;margin:12px 0 0;padding:13px 0 0;box-shadow:none}
+#ops .search7{margin:12px 0 16px}
+#ops .search7 input{padding:12px 18px;border-radius:13px}
+#ops .all7{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#ops .all7 small{grid-column:1/-1;color:#993823}
+#ops .all7 svg{display:none}
+#ops .layout aside{background:white;border-radius:18px;border:1px solid var(--line);padding:10px}
+#ops .layout aside button{font-size:13px;gap:8px}
+#ops .layout{gap:22px;padding-top:20px;grid-template-columns:222px minmax(0,1fr)}
+#ops :is(button,a,input,select):focus-visible{outline:3px solid #d58056;outline-offset:2px}
+#ops :is(.item,.panel,.hero,dialog){overflow-wrap:anywhere}
+#ops dialog[open]{overscroll-behavior:contain}
+body:has(#ops dialog[open]){overflow:hidden!important}
+@media(max-width:900px){
+ #ops .cols7{grid-template-columns:minmax(0,1fr);gap:8px}
+ #ops .banner7{align-items:stretch;flex-direction:column;padding:22px}
+ #ops .counts7 div{flex:1;padding:0 5px}
+ #ops .counts7{padding:10px 0}
+ #ops .counts7 strong{font-size:23px}
+ #ops .banner7 svg{left:-14%;width:78%}
+ #ops .top7 :is(small,span){display:none}
+ #ops .top7 .brand7{border:none;padding:0;font-size:23px}
+ #ops .top7,#ops .top7>div{gap:6px}
+ #ops .top7 :is(a,button){font-size:12px;padding:7px}
+ #ops .context7 [data-a=menus7]{display:inline-flex}
+ #ops .context7 select{flex:1;min-width:130px;width:0}
+ #ops .context7 small{width:100%}
+ #ops .context7>:is(a,[data-a=club]){display:none}
+ #ops .layout{display:block}
+ #ops .layout aside{position:static;flex-direction:row;max-height:none;overflow:auto;margin:0 0 16px;padding:5px}
+ #ops .layout aside small{display:none}
+ #ops .tabs7{gap:0;margin:9px 0 16px}
+ #ops .tabs7 button:not(.primary){padding:10px;font-size:12px}
+ #ops .tabs7 .primary{font-size:11px;padding:7px}
+ #ops .hub7{padding-top:14px}
+ #ops .hub7 :is(.box7,.leadBox){padding:16px}
+ #ops .banner7 h1{font-size:24px}
+ #ops .layout .filters{grid-template-columns:minmax(0,1fr)}
+ #ops input:not([type=checkbox],[type=radio]),#ops select,#ops textarea{font-size:16px}
+}
+@media(max-width:650px){
+ #ops .context7{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px}
+ #ops .context7 select{width:100%;min-width:0;font-size:13px}
+ #ops .context7 :is(b,small){grid-column:1/-1;text-align:center}
+ #ops .layout aside{display:none}
+ #ops .tabs7{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}
+ #ops .tabs7 button{white-space:nowrap;flex:none}
+ #ops .layout>div>.row>.row{gap:6px}
+ #ops .layout>div>.row>.row button{font-size:12px;padding:8px}
+}

@@ -1,0 +1,11 @@
+services:
+  hub:
+    build: .
+    environment:
+      NASJ_REVIEW_KEY: ${NASJ_REVIEW_KEY:-}
+    ports:
+      - "127.0.0.1:8765:8765"
+    volumes:
+      - local-demo:/app/private
+volumes:
+  local-demo:

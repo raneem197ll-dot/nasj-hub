@@ -1,0 +1,16 @@
+# Blueprint لـ Render. النشر يدوي (autoDeploy: false): لا يتغير الموقع إلا بضغطة منكم.
+services:
+  - type: web
+    name: nasj-hub
+    runtime: docker
+    plan: starter
+    dockerfilePath: ./Dockerfile.prod
+    autoDeploy: false
+    healthCheckPath: /
+    disk:
+      name: nasj-data
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: NASJ_URL
+        sync: false   # رابط المعاينة أولًا، ثم https://nasjhub.com

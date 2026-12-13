@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>الرعايات والشراكات · نَسْج</title><link rel="stylesheet" href="public-pages.css"></head>
+<body>
+<main class="card">
+ <p class="eyebrow"><a href="/">نَسْج</a> · الرعايات والشراكات</p>
+ <h1>تعاونوا مع أندية الجامعة</h1>
+ <p class="hint">رعاية، مكان، دورة، تطوع أو وظائف. يصل طلبكم للمسؤول ويتواصل معكم. لا توجد مدفوعات عبر الموقع.</p>
+ <form id="f" novalidate>
+  <label>اسم الجهة<input name="org" required maxlength="120" autocomplete="organization"></label>
+  <label>اسم المسؤول<input name="person" required maxlength="100" autocomplete="name"></label>
+  <label>البريد<input name="email" type="email" required dir="ltr" autocomplete="email"></label>
+  <label>الجوال (اختياري)<input name="phone" type="tel" dir="ltr" autocomplete="tel"></label>
+  <label>نوع التعاون<select name="kind" required></select></label>
+  <label>لمن؟<select name="club"><option value="">منصة نسج</option></select></label>
+  <label>القيمة أو المقابل المقترح (اختياري)<input name="amount" maxlength="60" placeholder="مثال: ٢٠٠٠ ريال، أو قاعة ليوم"></label>
+  <label>تفاصيل التعاون<textarea name="message" rows="5" required maxlength="2000"></textarea></label>
+  <label class="trap" aria-hidden="true">website<input name="website" tabindex="-1" autocomplete="off"></label>
+  <p id="m" role="status" aria-live="polite"></p>
+  <button>إرسال الطلب</button>
+ </form>
+</main>
+<script src="partners.js"></script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+.nativeTools #ops .desk9{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,1.1fr);align-items:start;gap:18px}
+.nativeTools #ops .desk9 article{position:sticky;top:86px;max-height:75vh;overflow:auto}
+.nativeTools #ops .desk9 .sheet{min-width:0;margin:0;padding:18px;border:1px solid #dce2f0;overflow-wrap:anywhere}
+.nativeTools #ops .desk9 h3{margin-top:18px}
+.nativeTools #ops .score9{border-block-start:1px solid #dce2f0;margin-top:14px;padding:10px 0}
+.nativeTools #ops .score9 label{display:flex;align-items:center;gap:8px;margin:0}
+.nativeTools #ops .score9 input[type=number]{width:76px;font-size:17px;text-align:center;font-weight:bold}
+.nativeTools #ops .score9 [aria-invalid=true]{outline:2px solid #ca3b33}
+.nativeTools #ops .scales9{display:flex;gap:5px;margin:10px 0}
+.nativeTools #ops .scales9 button{flex:1;padding:6px;min-width:0;background:#edf2ff;color:#374f97;font-weight:600}
+.nativeTools #ops .scales9 button[aria-pressed=true]{background:#405ca7;color:white}
+.nativeTools #ops .row9{display:flex;flex-wrap:wrap;align-items:center;gap:18px;border:1px solid #dce2f0;background:white;padding:14px;border-radius:16px;margin-block:15px}
+.nativeTools #ops .frame5{padding:0 0 64px}
+.nativeTools #ops .focus5{background:linear-gradient(115deg,#233669,#405da1)}
+.nativeTools #ops .focus5 small{color:#e0eeff}
+.nativeTools #ops .frame5 nav button.selected5{color:#415fa7;border-color:#415fa7}
+.nativeTools #ops .desk9 #total5:before{content:attr(data-progress);display:block;font-weight:500}
+.nativeTools #ops .desk9 #total5{padding:12px;margin:14px 0;background:#eef2fc;border-radius:14px}
+@media(max-width:1100px){.nativeTools #ops .desk9{grid-template-columns:minmax(0,1fr)}.nativeTools #ops .desk9 article{position:static;max-height:none}.nativeTools #ops .desk9 .sheet{padding:12px}}
+.nativeTools #ops .lanes10,.nativeTools #ops .stats10{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0 22px}
+.nativeTools #ops .lanes10 button{align-items:flex-start;flex-direction:column;gap:8px;border:1px solid var(--line);border-radius:17px;padding:17px;text-align:right}
+.nativeTools #ops .lanes10 strong,.nativeTools #ops .stats10 b{font-size:25px;display:block;font-weight:600;color:var(--ink)}
+.nativeTools #ops .lanes10 strong:before{content:"";display:inline-block;background:#657cce;width:9px;height:9px;margin-left:9px;border-radius:50%}
+.nativeTools #ops .lanes10 button:first-child strong:before{background:#bb6274}
+.nativeTools #ops .lanes10 button:nth-child(2) strong:before{background:#d69836}
+.nativeTools #ops .lanes10 button:last-child strong:before{background:#45a190}
+.nativeTools #ops .stats10{grid-template-columns:repeat(3,minmax(0,1fr));padding-block:14px;border-block:1px solid var(--line)}
+.nativeTools #ops .impact10 .meter{margin:6px 0 16px;height:9px}
+.nativeTools #ops .impact10 .meter i{background:#5d73c4}
+.nativeTools #ops .impact10 .hint10{padding:14px;border-inline-start:3px solid #6479c3;margin:20px 0}
+.nativeTools #ops .impact10{margin-block:16px}
+@media(max-width:730px){.nativeTools #ops .lanes10{grid-template-columns:repeat(2,minmax(0,1fr))}.nativeTools #ops .stats10 b{font-size:18px}.nativeTools #ops .stats10{font-size:11px;gap:5px}}
+
+#ops .filters11{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0}
+#ops .filters11 :is(select,button){min-height:42px;max-width:100%;color:var(--ink);font:inherit;font-size:13px;border:1px solid var(--line);background:transparent;border-radius:12px;padding:7px 12px}
+#ops .filters11 button[aria-pressed=true]{background:#435898!important;color:white!important}
+#ops dialog[open]{margin:auto;max-height:88dvh;overflow:auto}
+#ops dialog[open]::backdrop{background:rgb(7 13 32 / .56)}

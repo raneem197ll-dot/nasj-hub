@@ -1,0 +1,55 @@
+#ops .co5 .bar{border:0;padding:17px 5%}
+#ops .frame5{max-width:1280px;margin:auto;padding:0 4% 60px}
+#ops .frame5 main{min-width:0}
+#ops .frame5 nav{display:flex;gap:25px;overflow:auto;border-bottom:1px solid #ded8d2;margin-bottom:22px}
+#ops .frame5 nav button{background:none;border:none;border-radius:0;white-space:nowrap;padding:15px 2px;color:#635a62}
+#ops .frame5 nav button.selected5{border-bottom:3px solid #ac4026;color:#963219;font-weight:650}
+#ops .cohead{margin:12px 0 18px}
+#ops .cohead h1{font-size:26px}
+#ops .focus5{background:#302038;color:white;padding:24px 34px;display:flex;align-items:center;justify-content:space-between;border-radius:20px;margin-bottom:15px;gap:18px}
+#ops .focus5 small{color:#edc891}
+#ops .focus5 h2{font-size:24px;margin-top:5px}
+#ops .focus5 p{font-size:13px;color:#f0dfe6;margin-bottom:13px}
+#ops .focus5 button{background:#ffcf79;color:#331e2b;border:0}
+#ops .dial{display:grid;place-items:center;width:126px;aspect-ratio:1;flex:none;border-radius:50%;background:conic-gradient(#ffca6c var(--percent),#58415e 0)}
+#ops .dial>div{border-radius:50%;width:87%;height:87%;background:#302038;display:grid;align-content:center;justify-items:center}
+#ops .dial b{font-size:25px}
+#ops .coCols{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;align-items:start}
+#ops .sheet{background:white;padding:22px;border-radius:18px;border:1px solid var(--line);margin:12px 0;overflow-wrap:anywhere}
+#ops .coCols .sheet{margin:0}
+#ops .entry5,#ops .tile5{border-top:1px solid var(--line);padding:15px 0;display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px}
+#ops .entry5 div{flex:1;min-width:130px}
+#ops .entry5 small{display:block}
+#ops .meter{height:6px;background:#ede7df;border-radius:20px;overflow:hidden;margin:14px 0}
+#ops .meter i{display:block;height:100%;background:#b04a2b;border-radius:20px}
+#ops .quiet{border-color:transparent;color:#973c27;background:transparent}
+#ops .rule5,#ops .weight{display:grid;gap:10px;grid-template-columns:minmax(0,1fr) 74px auto;align-items:center;margin:13px 0}
+#ops .weight{grid-template-columns:minmax(0,1fr) 30% 42px}
+#ops .filters5{display:grid;grid-template-columns:1.4fr 1fr 1fr 1.1fr;gap:10px}
+#ops .co5 dialog{width:min(630px,96%);overflow-wrap:anywhere}
+#ops .edit5{grid-template-columns:1fr 1fr}
+#ops .co5 label{margin:13px 0}
+#ops .co5 :is(input,textarea,select){margin-top:6px}
+#ops .co5 .sheet>.row{gap:6px}
+#ops .co5 .sheet>.row select{flex:1}
+#ops .co5 textarea{resize:vertical}
+#ops .answer5{padding:22px;margin:10px 0;background:#f8f6f3;border-radius:12px;white-space:pre-wrap;max-height:62vh;overflow:auto}
+#ops .brief{margin:18px 0}
+#ops .brief :is(h2,h3,p){margin:12px 0}
+#ops .coerror:not(:empty){background:#ffe2d6;border-radius:8px;padding:12px;margin:10px 0;color:#852412}
+#ops .coempty{padding:22px 0;color:#746e74}
+#ops .co5 #total5{margin:14px 0}
+@media(max-width:800px){
+#ops .coCols{grid-template-columns:minmax(0,1fr)}
+#ops .filters5{grid-template-columns:1fr 1fr}
+#ops .focus5{padding:18px}
+#ops .focus5 h2{font-size:17px}
+#ops .dial{width:80px}
+#ops .dial b{font-size:17px}
+#ops .dial small{font-size:9px}
+#ops .frame5 nav{gap:15px}
+#ops .co5 .sheet{padding:15px}
+#ops .co5 .rule5{gap:4px;grid-template-columns:minmax(0,1fr) 60px auto}
+#ops .co5 .rule5 button{padding:4px}
+#ops .cohead h1{font-size:21px}
+}

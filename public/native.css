@@ -1,0 +1,35 @@
+.nativeTools:not(.opened) #ops,.nativeTools.opened+.originalOverview{display:none!important}
+.nativeTabs{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.nativeTabs select{color:var(--ink);background:var(--surface,#f6f7ff);border:1px solid #9aa5ca66;font:inherit;font-size:13px;padding:9px;border-radius:13px}
+.nativeTabs small{margin-inline-start:auto;color:var(--ink2);font-size:11px}
+.nativeTools #ops{--ink:#1c2548;--mut:#657090;--red:#5469b8;--line:#dde2ee;background:transparent;min-height:0;color:var(--ink);font-family:inherit}
+.nativeTools #ops :is(.brand7,.logo,.fabric,.top7>div:first-child>span,.banner7 svg,.hero svg){display:none}
+.nativeTools #ops :is(.gate,.entrance,.gInner){background:transparent;display:block;min-height:0;padding:0;margin:12px auto}
+.nativeTools #ops :is(.hub7,.context7,.layout){width:100%;padding:12px 0;margin:auto}
+.nativeTools #ops :is(.banner7,.hero){background:linear-gradient(110deg,#e8eefc,#f7f9ff);border:1px solid var(--line);color:var(--ink);min-height:0;padding:20px;border-radius:20px}
+.nativeTools #ops :is(.banner7,.hero) :is(h1,p,small,strong){color:var(--ink)}
+.nativeTools #ops .counts7{background:#fff;color:var(--ink)}
+.nativeTools #ops .top7{padding:0 0 10px;background:transparent;flex-wrap:wrap}
+.nativeTools #ops :is(.head7 i,.tag7,.context7 b,.navGroup,.gLink,.word svg,.tabs7 button.selected){color:#5167b7;border-color:#5167b7}
+.nativeTools #ops :is(.role7,.head7 i,.tag7,.context7 b){background:#f4f7ff}
+.nativeTools #ops :is(.primary,aside button.active){background:linear-gradient(#6277c6,#485da8);color:white;border-radius:14px}
+.nativeTools #ops :is(button,a):hover{background:#e6ebfa;color:#233367}
+.nativeTools #ops .layout{grid-template-columns:205px minmax(0,1fr);gap:14px}
+.nativeTools #ops :is(.box7,.leadBox,.item,aside,.panel){border-color:#dce1ee}
+.nativeTools #ops .layout aside button{width:100%}
+@media(max-width:1050px){.nativeTools #ops .cols7{grid-template-columns:minmax(0,1fr)}.nativeTools #ops .layout{display:block}.nativeTools #ops .layout aside{display:none}.nativeTools #ops .context7 [data-a=menus7]{display:flex}}
+.nativeTools.opened #ops .gate *{animation:none!important;transition:none!important}
+.nativeTools #ops .gate input{direction:ltr}
+.nativeTools #ops .gate input[name=name]{direction:rtl}
+.nativeTools #ops .layout{padding-bottom:90px}
+.nativeTools #ops .gSubmit{scroll-margin:100px}
+.nativeTools #ops .tabs7{overflow-x:auto}
+.nativeTools.opened #ops{background:#f7f9fe;border-radius:18px;padding:12px;color:#1c2548}
+@media(max-width:600px){.nativeTools.opened #ops{padding:6px}.nativeTools .nativeTabs{gap:5px}.nativeTools .nativeTabs button{padding:8px}}
+.nativeTabs[hidden]{display:none!important}
+.nativeTools #ops .gate .entrance{box-sizing:border-box;max-width:510px;padding:clamp(14px,3vw,34px);border:1px solid var(--line);border-radius:24px;background:var(--surface,#fff);box-shadow:0 16px 65px #2436640b}
+.nativeTools #ops .gate .gInner{margin:auto;width:100%}
+.nativeTools #ops .gate .gTop{margin-bottom:16px}
+.nativeTools #ops .gate input{min-height:46px;font-size:16px}
+.nativeTools #ops .gate .gSubmit{min-height:46px}
+.nativeTools #ops .gate .gTabs button{min-height:44px}

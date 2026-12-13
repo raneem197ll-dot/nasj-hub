@@ -1,0 +1,39 @@
+.brand img,.logo3d img{background:transparent;object-fit:contain;padding:3px;box-sizing:border-box}
+html[data-theme] .logo3d{filter:none!important}
+html .club-grid .club-art{background:transparent!important;min-height:196px;padding:16px}
+html .club-grid .club-object{width:164px!important;height:164px!important;background:transparent!important;box-shadow:none!important;transform:none!important;border-radius:0;color:#2E174A!important}
+.club-art img.nasj-club-logo{width:164px!important;height:164px!important;object-fit:contain}
+html .club-grid .club-content{justify-items:center;text-align:center;align-content:start;padding:14px}
+html .club-grid .club-content>span:not(.badge){display:none}
+.club-content strong{line-height:1.5}
+html .club-detail-banner{background:transparent!important;display:grid;justify-items:center;gap:8px;padding:20px;color:#2E174A!important;border-radius:16px}
+html .club-detail-banner img.nasj-club-logo{width:180px;height:180px;object-fit:contain}
+html .club-detail-banner span{color:#2E174A!important}
+.ar-mark img,.workspace-logo img{background:transparent;border-radius:8px;object-fit:contain}
+.nasj-club-info h3{margin:18px 0 6px}.nasj-club-info p{margin:0;line-height:1.9}
+.nasj-club-info ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.nasj-club-info li{border:1px solid var(--line);border-radius:12px;padding:10px 14px;line-height:1.8}
+.nasj-club-info li b{display:block}
+.nasj-club-info li.row{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+html[data-theme=dark] .nasj-club-info li{border-color:#3A3247}
+html .app-v2 .ar-card{text-align:center;align-content:start}
+html .app-v2 .ar-card .ar-card-top{display:grid;justify-items:center;width:100%}
+html .app-v2 .ar-card .ar-card-top>:not(.ar-mark){display:none}
+html .app-v2 .ar-card .ar-mark{width:100%;height:176px;background:transparent!important;box-shadow:none!important;border-radius:14px;color:#2E174A}
+html .app-v2 .ar-card .ar-mark img{width:160px;height:160px;object-fit:contain}
+html .app-v2 .ar-card>strong{justify-self:center;text-align:center;font-size:1.05rem}
+html .app-v2 .ar-card :is(.ar-desc,.ar-tags){display:none!important}
+.ar-mark .nasj-club-letter,.club-object .nasj-club-letter{font-size:4.5rem;font-weight:800;line-height:1}
+.workspace-logo .nasj-club-letter{font-size:1rem}
+html .app-v2 .club-grid.club-grid.club-grid .club-card.club-card{aspect-ratio:auto!important;height:auto!important;grid-template-rows:auto auto!important;align-content:start}
+html .app-v2 .club-grid.club-grid.club-grid .club-art.club-art{height:auto!important;min-height:0!important;padding:10px}
+html .app-v2 .club-grid .club-object{width:100%!important;max-width:150px;height:auto!important;aspect-ratio:1}
+html .app-v2 .club-grid .club-art img.nasj-club-logo{width:100%!important;height:100%!important}
+html .club-detail-banner>span{display:none}
+html .app-v2 .club-grid.club-grid.club-grid .club-content strong{display:block;overflow:visible;font-size:12.5px}
+html,body,button,input,select,textarea,.app-v2{font-family:Almarai,sans-serif}
+html body{line-height:1.7;font-variant-numeric:tabular-nums}
+html body :is(h1,h2,h3,.brand,.brand small,.word){font-family:"Reem Kufi",Almarai,sans-serif;font-weight:700;letter-spacing:0}
+html.nasj-m .app-v2 .home-landing :is(h3,button h2){font-family:Almarai,sans-serif}
+html .app-v2 .ar-foot>span:not([class]){display:none}
+html .app-v2 .ar-foot{justify-content:center}

@@ -1,0 +1,33 @@
+test_access.py 0
+test_company.py 0
+test_continuity.py 0
+test_core.py 0
+test_flow.py 0
+test_platform.py 0
+test_quality.py 0
+test_workspace11.py 0
+PASS leadership review, isolation, scope, rejection, transfer, revocation, one-time recovery and invalidation
+PASS blind export, pseudonyms, stale drafts, duplicate prevention, cross-firm isolation
+PASS launch, version conflicts, batch rollback, duplicate follow-up, review round-trip, private PDF and ZIP delivery, manual isolation
+PASS 0 {'programs': 7, 'events': 7, 'members': 1, 'contributions': 70, 'complete': 7, 'progress': 100, 'missing': 0, 'pending': 0, 'uniqueComplete': True, 'attendance': 98.0, 'unique': 8, 'hours': 10.5, 'budget': 70.0, 'spend': 56.0, 'media': 700.0, 'survey': 44.44, 'goals': 44.44}
+PASS 1 {'programs': 7, 'events': 7, 'members': 1, 'contributions': 70, 'complete': 7, 'progress': 100, 'missing': 0, 'pending': 0, 'uniqueComplete': True, 'attendance': 98.0, 'unique': 8, 'hours': 10.5, 'budget': 70.0, 'spend': 56.0, 'media': 700.0, 'survey': 44.44, 'goals': 44.44}
+PASS 2 {'programs': 7, 'events': 7, 'members': 1, 'contributions': 70, 'complete': 7, 'progress': 100, 'missing': 0, 'pending': 0, 'uniqueComplete': True, 'attendance': 98.0, 'unique': 8, 'hours': 10.5, 'budget': 70.0, 'spend': 56.0, 'media': 700.0, 'survey': 44.44, 'goals': 44.44}
+PASS club, scope, nested revocation, submission, points, exports, document, delivery, cancellation, CSV and batch certificates
+PASS company-only grading, single attempt, weekly cap, auto grading
+PASS column matching, branch routing, rollback, duplicate rejection
+PASS local signup, password login, logout and demo isolation
+PASS hidden company, points reversal, studio, cross-club collaboration, branch targeting, unpublished changes, withdrawal, shortlist
+PASS folder order, file routing and visibility, Yanbu recipients
+PASS leadership review, isolation, scope, rejection, transfer, revocation, one-time recovery and invalidation
+PASS creator, protected actions, settings undo, cross-club revocation, company visibility, session termination
+PASS blind export, pseudonyms, stale drafts, duplicate prevention, cross-firm isolation
+PASS return, history, moderation, protected founder, rubric checks
+PASS founder invitation restricted to selected address
+PASS empty DB, invite binding, creator, five simultaneous clubs, student separation
+PASS creator-only company activation, email check, session rotation, firm dashboard, duplicate prevention
+PASS account creation, two isolated sessions, remote logout, local logout
+width 390 {'x': 35.90625, 'y': 145.046875, 'width': 318.203125, 'height': 1849.109375} [370, 370]
+width 320 {'x': 31, 'y': 146.828125, 'width': 258, 'height': 1907.546875} [300, 300]
+saved and restored
+signup + apply OK
+PASS grade, autosave, server preview, theme reload
