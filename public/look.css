@@ -84,7 +84,7 @@ html body #root .app-v2 header .brand-button img{width:52px!important;height:52p
 html body #root .app-v2 .solve-showcase{counter-reset:njs}
 
 /* الخيوط الملوّنة: تمتد مع الصفحة كلها */
-html body #root .app-v2 .home-landing canvas.weave-trail,html body #root .app-v2 canvas.weave-trail{display:block!important;position:fixed!important;top:84px!important;left:0!important;height:calc(100dvh - 84px)!important;width:40px!important;opacity:.85!important;z-index:2}
+html body #root .app-v2 .home-landing canvas.weave-trail,html body #root .app-v2 canvas.weave-trail{display:block!important;position:fixed!important;top:84px!important;left:0!important;height:calc(100dvh - 84px)!important;width:26px!important;opacity:.85!important;z-index:2}
 
 /* «أضف لتقويمي» */
 .nj-entry{display:flex;gap:8px;align-items:stretch}.nj-entry>button:first-child{flex:1;min-width:0}
@@ -118,7 +118,7 @@ html.nasjSim.nasjPublic.nasjPublic.nasjPublic .app-v2 header .role-picker{displa
  html body #root .app-v2 .home-entry .landing-intro{font-size:.9rem!important}
  html body #root .app-v2 .hero-cta,html body #root .app-v2 .hero-ghost{padding:11px 18px!important;font-size:.88rem!important}
  html body #root .app-v2 .editorial-head h2{font-size:1.45rem!important}
- html body #root .app-v2 .home-landing canvas.weave-trail,html body #root .app-v2 canvas.weave-trail{width:12px!important;opacity:.7!important}
+ html body #root .app-v2 .home-landing canvas.weave-trail,html body #root .app-v2 canvas.weave-trail{width:9px!important;opacity:.7!important}
  .nj-entry{flex-wrap:wrap}.nj-entry>button:first-child{flex-basis:100%}html body #root .app-v2 .day-entries .nj-entry>button.nj-addcal{padding:6px 12px!important;margin-inline-start:auto!important}
  html body #root .app-v2 header.site-header .header-inner{grid-template-rows:auto!important;grid-auto-flow:column}
  html body #root .app-v2 header.site-header .top-actions>:is(details,button,label){grid-row:1!important}
