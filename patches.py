@@ -208,8 +208,9 @@ def threads(s):
 
 def manager(s):
     """حساب «مسؤول الشركة»: يرى الشركة كلها وفريقها، لا تحديات مقيّم واحد."""
+    # صفحة الحسابات داخل نطاق أنماط معزول، فتنسيق البطاقة مكتوب عليها مباشرة
     s = once(s, 'className:"accounts",children:Hr.map((n,i)=>{',
-        'className:"accounts",children:[{mgr:1},...Hr].map((n,i)=>{if(n.mgr)return(0,be.jsxs)("button",{type:"button",className:"nj-mgr-card rise",onClick:()=>e("mgr"),children:[(0,be.jsx)("b",{children:"' + esc('مسؤول الشركة') + '"}),(0,be.jsx)("span",{children:"' + esc('الشركة كلها: الفريق والدعوات والتحديات') + '"}),(0,be.jsx)("em",{children:"' + esc('دخول') + '"})]},"mgr");')
+        'className:"accounts",children:[{mgr:1},...Hr].map((n,i)=>{if(n.mgr)return(0,be.jsxs)("button",{type:"button",className:"nj-mgr-card",onClick:()=>e("mgr"),style:{gridColumn:"1 / -1",display:"flex",flexWrap:"wrap",alignItems:"center",justifyContent:"space-between",gap:"12px",width:"100%",padding:"18px 22px",borderRadius:"20px",background:"#261b20",border:"1px solid #f7e8b2",color:"#f6f0f2",textAlign:"start",font:"inherit",cursor:"pointer",boxShadow:"0 18px 40px rgba(0,0,0,.35)"},children:[(0,be.jsxs)("span",{style:{display:"grid",gap:"4px"},children:[(0,be.jsx)("b",{style:{fontSize:"1.25rem"},children:"' + esc('مسؤول الشركة') + '"}),(0,be.jsx)("span",{style:{fontSize:".88rem",opacity:.75},children:"' + esc('الشركة كلها: الفريق والدعوات والتحديات') + '"})]}),(0,be.jsx)("span",{style:{background:"#f7e8b2",color:"#120d10",borderRadius:"12px",padding:"10px 26px",fontWeight:700},children:"' + esc('دخول') + '"})]},"mgr");')
     s = once(s, 'let O=Hr.find(we=>we.id===U);if(t==="company"&&!O&&i!=="home")',
         'if(t==="company"&&U==="mgr"&&i!=="home")return(0,z.jsx)("div",{className:"nj-mgr",ref:we=>{we&&window.nasjManager&&window.nasjManager(we,{records:l,team:Hr,enter:qt=>ee(qt)})}},"mgr");let O=Hr.find(we=>we.id===U);if(t==="company"&&!O&&i!=="home")')
     s = once(s, 'window.nasjAs=(r,v)=>Pi(r,Tt.current,v);', 'window.nasjAs=(r,v)=>Pi(r,Tt.current,v);window.nasjMgr=()=>{ee("mgr");Pi("company",!1,"work")};')
