@@ -1,0 +1,3 @@
+{"name":"nasj-spike","main":"src/worker.mjs","compatibility_date":"2026-09-01","compatibility_flags":["nodejs_compat"],
+ "rules":[{"type":"Data","globs":["**/*.bin"],"fallthrough":false}],
+ "d1_databases":[{"binding":"DB","database_name":"spike","database_id":"local"}]}
