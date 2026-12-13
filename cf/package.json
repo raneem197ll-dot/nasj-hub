@@ -1,0 +1,1 @@
+{"name":"nasj-worker","private":true,"type":"module","scripts":{"typecheck":"tsc --noEmit","test":"node test/run.mjs","dev":"wrangler dev","migrate:local":"wrangler d1 migrations apply nasj --local"},"devDependencies":{"@cloudflare/workers-types":"^5.20261210.1","esbuild":"^0.28.2","miniflare":"^4.20260730.0","typescript":"^7.0.2","wrangler":"^4.173.1"}}

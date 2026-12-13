@@ -1,0 +1,8 @@
+// لا يُنشر من هنا دون موافقة. database_id يُملأ بعد إنشاء القاعدة.
+{
+  "name": "nasj-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-08-01",
+  "d1_databases": [{ "binding": "DB", "database_name": "nasj", "database_id": "REPLACE_AFTER_CREATE", "migrations_dir": "migrations" }],
+  "vars": { "NASJ_URL": "http://127.0.0.1:8787", "GOOGLE_CLIENT_ID": "" }
+}
