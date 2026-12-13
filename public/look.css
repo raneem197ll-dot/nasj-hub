@@ -161,3 +161,29 @@ html.nasjSim body #root .app-v2 header details.hx-account>summary>b{display:grid
 /* بعد دخول حساب الشركة لا حاجة لزر «دخول»، ويبقى الشعار في المنتصف */
 html.nasjSim body #root .app-v2 header.site-header:has(.hx-account) .join-btn{display:none!important}
 @media(max-width:820px){html body #root .app-v2 .net-hero .net-layer .net-seal{display:none!important}}
+
+.nj-mgr{display:grid;gap:14px;padding-block:8px}
+.nj-mgr h1{font-size:1.7rem;margin:0}.nj-mgr h2{font-size:1.05rem;margin:0 0 10px}
+.nj-mgr-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.nj-mgr-head p{margin:0;opacity:.7;font-size:.85rem}
+.nj-mgr-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.nj-mgr-stat,.nj-mgr section{background:#1c1418;border:1px solid #35262c;border-radius:18px;padding:16px}
+.nj-mgr-stat b{display:block;font-size:2rem;color:#f7e8b2}.nj-mgr-stat span{font-size:.82rem;opacity:.75}
+.nj-mgr-grid{display:grid;grid-template-columns:3fr 2fr;gap:14px;align-items:start}
+.nj-mgr-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 0;border-top:1px solid #35262c}
+.nj-mgr-row>div{display:grid;min-width:0}.nj-mgr-row b{overflow-wrap:anywhere}.nj-mgr-row small{opacity:.7}
+.nj-mgr-num{font-size:.82rem;color:#f7e8b2}
+.nj-mgr-btn{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid #f7e8b2;background:#f7e8b2;color:#120d10;font:inherit;cursor:pointer}
+.nj-mgr-btn.ghost{background:transparent;color:inherit;border-color:#4a353d}
+.nj-mgr-btn:focus-visible,.nj-mgr-card:focus-visible{outline:2px solid #f7e8b2;outline-offset:2px}
+.nj-mgr-ask{display:flex;gap:6px}
+.nj-mgr-form{display:grid;gap:10px}.nj-mgr-form label{display:grid;gap:4px;font-size:.85rem}
+.nj-mgr-form input,.nj-mgr-form select{min-height:44px;border-radius:12px;border:1px solid #35262c;background:#120d10;color:inherit;padding:0 12px;font:inherit}
+.nj-mgr-msg{margin:0;font-size:.85rem}.nj-mgr-msg.err{color:#ff8a8a}.nj-mgr-msg.ok{color:#8fd6b4}
+.nj-mgr-card{position:relative;z-index:2;display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;width:100%;text-align:start;margin-block:12px;padding:18px 20px;border-radius:18px;background:#261b20;border:1px solid #f7e8b2;color:#fff;font:inherit;cursor:pointer}
+.nj-mgr-card b{font-size:1.2rem}.nj-mgr-card span{grid-column:1;font-size:.85rem;opacity:.75}
+.nj-mgr-card em{grid-column:2;grid-row:1/3;font-style:normal;background:#f7e8b2;color:#120d10;border-radius:12px;padding:10px 18px}
+@media (max-width:720px){.nj-mgr-stats{grid-template-columns:repeat(2,1fr)}.nj-mgr-grid{grid-template-columns:1fr}}
+.nj-mgr-card{grid-column:1/-1;margin:0!important}
+.nj-mgr button.nj-mgr-btn{background:#f7e8b2!important;color:#120d10!important;border:1px solid #f7e8b2!important;font-weight:700}
+.nj-mgr button.nj-mgr-btn.ghost{background:transparent!important;color:#f3ecee!important;border-color:#5a424b!important;font-weight:400}

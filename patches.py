@@ -206,5 +206,15 @@ def threads(s):
     return once(s, s[a:b], THREADS)
 
 
+def manager(s):
+    """حساب «مسؤول الشركة»: يرى الشركة كلها وفريقها، لا تحديات مقيّم واحد."""
+    s = once(s, 'className:"accounts",children:Hr.map((n,i)=>{',
+        'className:"accounts",children:[{mgr:1},...Hr].map((n,i)=>{if(n.mgr)return(0,be.jsxs)("button",{type:"button",className:"nj-mgr-card rise",onClick:()=>e("mgr"),children:[(0,be.jsx)("b",{children:"' + esc('مسؤول الشركة') + '"}),(0,be.jsx)("span",{children:"' + esc('الشركة كلها: الفريق والدعوات والتحديات') + '"}),(0,be.jsx)("em",{children:"' + esc('دخول') + '"})]},"mgr");')
+    s = once(s, 'let O=Hr.find(we=>we.id===U);if(t==="company"&&!O&&i!=="home")',
+        'if(t==="company"&&U==="mgr"&&i!=="home")return(0,z.jsx)("div",{className:"nj-mgr",ref:we=>{we&&window.nasjManager&&window.nasjManager(we,{records:l,team:Hr,enter:qt=>ee(qt)})}},"mgr");let O=Hr.find(we=>we.id===U);if(t==="company"&&!O&&i!=="home")')
+    s = once(s, 'window.nasjAs=(r,v)=>Pi(r,Tt.current,v);', 'window.nasjAs=(r,v)=>Pi(r,Tt.current,v);window.nasjMgr=()=>{ee("mgr");Pi("company",!1,"work")};')
+    # اختيار الشركة من القائمة يفتح مساحتها مباشرة بدل البقاء في الرئيسية
+    return once(s, 'Rp(O.target.value)&&_n(O.target.value)', 'Rp(O.target.value)&&(O.target.value==="company"?Pi("company",!1,"work"):_n(O.target.value))')
+
 def apply(s):
-    return threads(v22(v20(dash(extras(marks(clubs(nav(footer(home(theme(s)))))))))))
+    return manager(threads(v22(v20(dash(extras(marks(clubs(nav(footer(home(theme(s))))))))))))

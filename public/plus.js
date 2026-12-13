@@ -192,7 +192,7 @@ function loginScreen(){
 let showed=false
 const GO={skills:()=>go('skills','student'),cal:()=>{calOn=true;go('work','student')},community:()=>{comOn=true;go('clubs','student')},clubs:()=>go('clubs','student'),work:()=>go('work','student')}
 function showNews(list){
- if(!list.length||document.querySelector('.nj-show'))return
+ if(!list.length||document.querySelector('.nj-show')||window.nasjNoNews)return
  const box=modal('جديد نَسْج','nj-show');let i=0,left=false
  const leave=()=>{left=true;keep.set('nasj2:seen',[...new Set([...keep.get('nasj2:seen',[]),...list.map(n=>n.id)])]);box.close();if(list.some(n=>SPOT[n.data.go]))scrollTo({top:0})}
  box.addEventListener('cancel',e=>e.preventDefault())
@@ -543,3 +543,44 @@ addEventListener('scroll',later,{passive:true,capture:true});addEventListener('r
 const start=()=>{new MutationObserver(later).observe(document.body,{childList:true,subtree:true});later()}
 document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start()
 })()
+
+/* ═════════ مسؤول الشركة (محاكي) ═════════ */
+;(()=>{
+const ROLES={reviewer:'مقيّم',manager:'مدير تحديات',approver:'معتمد نهائي',viewer:'مطّلع'},invites=[]
+let data=null,msg=['',''],ask=null,draft={email:'',role:'reviewer'}
+const el=(t,a={},...c)=>{const n=document.createElement(t);for(const[k,v]of Object.entries(a))if(k.startsWith('on'))n[k]=v;else if(v!==false&&v!=null)n.setAttribute(k,v===true?'':v);n.append(...c.filter(x=>x!=null&&x!==false));return n}
+const ar=n=>Number(n).toLocaleString('ar-SA')
+function draw(root){
+ const{records,team,enter}=data
+ const ch=records.filter(r=>r.kind==='challenge'&&team.some(m=>m.id===r.data.by)),ids=new Set(ch.map(c=>c.id))
+ const apps=records.filter(r=>r.kind==='application'&&ids.has(r.data.challenge)&&r.state!=='draft'&&r.state!=='joined')
+ const waiting=list=>apps.filter(a=>['submitted','evaluated'].includes(a.state)&&list.some(c=>c.id===a.data.challenge)).length
+ const go=()=>draw(root)
+ const stat=(n,l)=>el('div',{class:'nj-mgr-stat'},el('b',{},ar(n)),el('span',{},l))
+ const invite=e=>{e.preventDefault();const mail=draft.email.trim().toLowerCase()
+  if(!/^[^\s@]+@athar\.example$/.test(mail))msg=['err','استخدموا بريدًا على نطاق الشركة: athar.example']
+  else if(team.some(m=>m.email===mail)||invites.some(i=>i.email===mail))msg=['err','هذا البريد عضو أو مدعوّ من قبل.']
+  else{invites.push({email:mail,role:draft.role});msg=['ok','سُجّلت الدعوة (تجريبية، لا يُرسل بريد).'];draft.email=''}
+  go()}
+ root.replaceChildren(
+  el('header',{class:'nj-mgr-head'},el('div',{},el('h1',{},'مسؤول الشركة'),el('p',{},'شركة أثر · بيانات توضيحية')),el('button',{type:'button',class:'nj-mgr-btn ghost',onclick:()=>enter('')},'تبديل الحساب')),
+  el('div',{class:'nj-mgr-stats'},stat(ch.filter(c=>c.state==='published').length,'تحديات منشورة'),stat(apps.length,'تسليمات'),stat(waiting(ch),'بانتظار التقييم'),stat(apps.filter(a=>a.state==='released').length,'نتائج منشورة')),
+  el('div',{class:'nj-mgr-grid'},
+   el('section',{},el('h2',{},'فريق التقييم'),
+    ...team.map(m=>{const mine=ch.filter(c=>c.data.by===m.id);return el('div',{class:'nj-mgr-row'},el('div',{},el('b',{},m.name),el('small',{},m.title+' · '+ar(waiting(mine))+' بانتظار التقييم')),el('button',{type:'button',class:'nj-mgr-btn ghost',onclick:()=>enter(m.id),'aria-label':'فتح مساحة '+m.name},'مساحته'))}),
+    ...invites.map((v,i)=>el('div',{class:'nj-mgr-row'},el('div',{},el('b',{dir:'ltr'},v.email),el('small',{},ROLES[v.role]+' · بانتظار القبول')),
+     ask===i?el('span',{class:'nj-mgr-ask'},el('button',{type:'button',class:'nj-mgr-btn',onclick:()=>{invites.splice(i,1);ask=null;msg=['ok','أُلغيت الدعوة.'];go()}},'تأكيد الإلغاء'),el('button',{type:'button',class:'nj-mgr-btn ghost',onclick:()=>{ask=null;go()}},'تراجع'))
+     :el('button',{type:'button',class:'nj-mgr-btn ghost',onclick:()=>{ask=i;go()}},'إلغاء الدعوة')))),
+   el('section',{},el('h2',{},'دعوة موظف'),
+    el('form',{class:'nj-mgr-form',novalidate:true,onsubmit:invite},
+     el('label',{},'البريد',el('input',{type:'email',dir:'ltr',placeholder:'name@athar.example',value:draft.email,oninput:e=>draft.email=e.target.value})),
+     el('label',{},'الدور',el('select',{onchange:e=>draft.role=e.target.value},...Object.entries(ROLES).map(([v,l])=>el('option',{value:v,selected:v===draft.role},l)))),
+     el('button',{type:'submit',class:'nj-mgr-btn'},'إرسال الدعوة'),
+     msg[1]?el('p',{class:'nj-mgr-msg '+msg[0],role:'status'},msg[1]):null))),
+  el('section',{},el('h2',{},'تحديات الشركة'),
+   ...ch.map(c=>{const n=apps.filter(a=>a.data.challenge===c.id).length,w=waiting([c]),who=team.find(m=>m.id===c.data.by);return el('div',{class:'nj-mgr-row'},el('div',{},el('b',{},c.data.title),el('small',{},who.name+' · '+(c.state==='published'?'منشور':'غير منشور'))),el('span',{class:'nj-mgr-num'},ar(n)+' تسليم'+(w?' · '+ar(w)+' ينتظر':'')))})))
+}
+window.nasjManager=(root,d)=>{if(data&&data.records===d.records&&root.childElementCount){data=d;return}data=d;draw(root)}
+/* رابط العرض على الشركات: …#company */
+if(window.nasjSim&&location.hash==='#company'){window.nasjNoNews=true;let n=0;const t=setInterval(()=>{if(window.nasjMgr){clearInterval(t);window.nasjMgr();scrollTo(0,0)}else if(++n>100)clearInterval(t)},100)}
+})();
