@@ -5971,7 +5971,7 @@ function portal({root,btn,e,offline=false}){
  // النسخة السحابية: الدخول بحساب Google فقط. الخادم المحلي القديم لا يرسل googleClientId فيبقى نموذج كلمة المرور.
  function welcome(mode='login'){
   const cloud=window.nasjSession
-  if(cloud&&'googleClientId' in cloud&&!offline)return google(cloud)
+  if(cloud&&'googleClientId' in cloud&&!offline)return google(cloud,mode)
   const join=mode==='signup',reset=mode==='recover',pw=join||reset
   frame(`<h2>${reset?'استرداد الحساب':join?'حساب جديد':'أهلًا بعودتك'}</h2><p>${reset?'استخدموا الرمز المحفوظ عند إنشاء الحساب.':join?'اختاروا نوع الحساب ثم عبّوا البيانات.':'حساب واحد لكل أدوارك في الأندية.'}</p>
   ${reset?'':`<div class="gTabs">${btn('gate-login','تسجيل الدخول','',!join?'on':'')}${btn('gate-signup','حساب جديد','',join?'on':'')}</div>`}
@@ -5988,11 +5988,16 @@ function portal({root,btn,e,offline=false}){
   if(join&&!offline)companyKind()
  }
  const fail=text=>{const p=root.querySelector('.gate .error');if(p)p.textContent=text}
- function google(s){
-  frame(`<h2>أهلًا بكم</h2><p>حساب واحد لكل أدواركم في الأندية. الدخول بحساب Google، دون كلمة مرور جديدة.</p>
+ function google(s,mode){
+  const join=mode==='signup';if(!join)chosen=''
+  const types=[['student','طالب','تنضمون للأندية وتسجلون في الأنشطة.'],['founder','منشئ','يلزمكم رمز دعوة المنشئ في الخطوة التالية.'],...(s.companies?[['company','مسؤول شركة','استخدموا بريد الشركة.']]:[])]
+  if(join&&!chosen)chosen='student'
+  frame(`<h2>${join?'حساب جديد':'أهلًا بعودتكم'}</h2><div class="gTabs">${btn('gate-login','تسجيل الدخول','',join?'':'on')}${btn('gate-signup','حساب جديد','',join?'on':'')}</div>
+  <p>${join?'أولًا اختاروا نوع الحساب، ثم تابعوا بحساب Google.':'تابعوا بحساب Google الذي سجلتم به. دون كلمة مرور.'}</p>
+  ${join?`<div class="gKind gPick" role="radiogroup" aria-label="نوع الحساب">${types.map(([k,l])=>`<label><input type="radio" name="pick" value="${k}"${k===chosen?' checked':''}><span>${l}</span></label>`).join('')}</div><p class="gHint" role="status">${types.find(t=>t[0]===chosen)[2]}</p>`:''}
   <div class="gGoogle"><slot name="gsi"></slot></div><p class="error" role="alert"></p>
-  ${s.companies?'<p class="gFirm"><b>مسؤول شركة؟</b> ادخلوا ببريد الشركة، ثم اختاروا «مسؤول شركة».</p>':''}
   <details><summary>كيف الدخول لإدارة النادي؟</summary><p>بحساب طالب عادي، ثم من الأندية «طلب صلاحية قيادية». بعد الاعتماد تظهر الأدوار في «أعمالي».</p></details>`)
+  root.querySelector('.gPick')?.addEventListener('change',ev=>{chosen=ev.target.value;root.querySelector('.gHint').textContent=types.find(t=>t[0]===chosen)[2]})
   if(!s.googleClientId)return fail('تسجيل الدخول لم يُفعَّل بعد على هذا الموقع.')
   const holder=root.querySelector('.gGoogle'),host=root.host
   host?.querySelector(':scope>[slot=gsi]')?.remove()
@@ -6008,7 +6013,7 @@ function portal({root,btn,e,offline=false}){
  }
  function send(body){return fetch('/api/nasj/auth/google',{method:'POST',headers:{'Content-Type':'application/json','X-Nasj':'1'},body:JSON.stringify(body)})
   .then(async r=>{const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.detail||'تعذر الدخول. أعيدوا المحاولة.');return d},()=>{throw Error('انقطع الاتصال. تحققوا من الشبكة ثم أعيدوا المحاولة.')})}
- let credential=''
+ let credential='',chosen=''
  function signIn(token,s){fail('');credential=token;send({credential}).then(d=>d.needsSignup?signup(d,s):location.replace('/')).catch(e=>fail(e.message))}
  function signup(info,s){
   frame(`<h2>حساب جديد</h2><p>خطوة واحدة: أكملوا بياناتكم. <span dir="ltr" class="gMail"></span></p>
@@ -6018,7 +6023,9 @@ function portal({root,btn,e,offline=false}){
   root.querySelector('.gMail').textContent=info.email||''
   root.querySelector('[name=name]').value=info.name||''
   const box=root.querySelector('.gKind'),sid=root.querySelector('[name=studentId]')
-  box.addEventListener('change',()=>{const firm=box.querySelector('[value=company]')?.checked;sid.required=!firm;sid.disabled=!!firm})
+  const kindSync=()=>{const firm=box.querySelector('[value=company]')?.checked;sid.required=!firm;sid.disabled=!!firm}
+  box.addEventListener('change',kindSync)
+  const want=chosen&&box.querySelector('[value="'+chosen+'"]');if(want){want.checked=true;kindSync()}
  }
  const register=fields=>send({...fields,credential}).then(()=>location.replace('/'))
  function companyKind(){fetch('/api/nasj/session').then(r=>r.json()).then(s=>{const box=root.querySelector('.gKind');if(!s.companies||!box||box.querySelector('[value=company]'))return;box.insertAdjacentHTML('beforeend','<label><input type="radio" name="kind" value="company"><span>مسؤول شركة</span></label>');box.addEventListener('change',()=>{root.querySelector('[name=email]').placeholder=box.querySelector('[value=company]').checked?'name@company.com':'name@gmail.com'})}).catch(()=>{})}
