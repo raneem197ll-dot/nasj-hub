@@ -72,7 +72,7 @@ await step('الترقية لا تمس الحسابات: بيانات على ا�
   await db.prepare("INSERT INTO identities VALUES('sub-old','old1')").run()
   const before = await db.prepare('SELECT * FROM users').all()
   await migration(all.at(-1))
-  assert.deepEqual((await db.prepare('SELECT * FROM users').all()).results, before.results)
+  assert.deepEqual((await db.prepare('SELECT * FROM users').all()).results, before.results.map(r => ({ ...r, phone: null })))
   const d = new Device(); assert.equal((await d.login('sub-old', 'old@gmail.com', 'x')).status, 200); assert.equal(await d.id(), 'old1')
 })
 await step('لا migration تحذف بيانات', async () => {
@@ -80,10 +80,10 @@ await step('لا migration تحذف بيانات', async () => {
 })
 await step('تسجيل جديد يُحفظ في D1 بمعرّف دائم فريد، والجلسة آمنة', async () => {
   await db.prepare('INSERT INTO founder_invites VALUES(?,?,?,NULL)').bind(digest('inv'), 'boss@gmail.com', Math.floor(Date.now() / 1000) + 600).run()
-  assert.equal((await founder.login('sub-boss', 'boss@gmail.com', 'سارة أحمد القحطاني', { kind: 'founder', invite: 'inv', name: 'سارة أحمد القحطاني' })).status, 200)
+  assert.equal((await founder.login('sub-boss', 'boss@gmail.com', 'سارة أحمد القحطاني', { kind: 'founder', studentId: '4400', phone: '0500000000', invite: 'inv', name: 'سارة أحمد القحطاني' })).status, 200)
   assert.equal((await student.login(...STUDENT)).needsSignup, true)
   assert.equal(await count('SELECT count(*) n FROM users WHERE email=?', STUDENT[1]), 0, 'لا يُنشأ حساب قبل إكمال التسجيل')
-  assert.equal((await student.login(...STUDENT, { kind: 'student', name: STUDENT[2], studentId: '4411' })).created, true)
+  assert.equal((await student.login(...STUDENT, { kind: 'student', studentId: '4400', phone: '0500000000', name: STUDENT[2], studentId: '4411' })).created, true)
   ids.student = await student.id(); ids.founder = await founder.id()
   const row = await db.prepare('SELECT u.*,i.sub FROM users u JOIN identities i ON i.user=u.id WHERE u.id=?').bind(ids.student).first()
   assert.deepEqual([row.email, row.sub, row.student], [STUDENT[1], 'sub-student', '4411'])
@@ -91,9 +91,9 @@ await step('تسجيل جديد يُحفظ في D1 بمعرّف دائم فري�
   assert.equal(await count('SELECT count(*) n FROM sessions WHERE id=?', student.cookie.slice(4)), 0, 'الرمز الخام لا يُخزَّن')
 })
 await step('دخول متكرر ومتزامن لا يكرر الحساب', async () => {
-  assert.equal((await new Device().login(...STUDENT, { kind: 'student', name: STUDENT[2] })).status, 200)
+  assert.equal((await new Device().login(...STUDENT, { kind: 'student', studentId: '4400', phone: '0500000000', name: STUDENT[2] })).status, 200)
   const five = Array.from({ length: 5 }, () => new Device())
-  const rs = await Promise.all(five.map(d => d.login('sub-race', 'race@gmail.com', 'ريم سعد العتيبي', { kind: 'student', name: 'ريم سعد العتيبي' })))
+  const rs = await Promise.all(five.map(d => d.login('sub-race', 'race@gmail.com', 'ريم سعد العتيبي', { kind: 'student', studentId: '4400', phone: '0500000000', name: 'ريم سعد العتيبي' })))
   assert.deepEqual(rs.map(r => r.status), [200, 200, 200, 200, 200], JSON.stringify(rs))
   assert.equal(await count("SELECT count(*) n FROM users WHERE email='race@gmail.com'"), 1)
   assert.equal(new Set(await Promise.all(five.map(d => d.id()))).size, 1)
@@ -126,7 +126,7 @@ async function intact(d, where) {
 }
 await step('شهادة صدرت قبل التسجيل تظهر لصاحبتها بعده', async () => {
   const late = new Device()
-  await late.login('sub-late', 'late@gmail.com', 'هدى علي الحربي', { kind: 'student', name: 'هدى علي الحربي' })
+  await late.login('sub-late', 'late@gmail.com', 'هدى علي الحربي', { kind: 'student', studentId: '4400', phone: '0500000000', name: 'هدى علي الحربي' })
   assert.equal((await late.ok('/api/nasj/me/summary')).certificates.length, 1)
 })
 await step('تسجيل الخروج يلغي الجلسة (كل مسارات الواجهة)', async () => {
@@ -161,18 +161,18 @@ await step('تعطل القاعدة: لا حساب ناقص، ولا خروج ق
   assert.equal(student.cookie, cookie); await intact(student, 'بعد عودة القاعدة')
   await db.prepare('ALTER TABLE identities RENAME TO identities_x').run()
   const d = new Device()
-  assert.equal((await d.login('sub-fail', 'fail@gmail.com', 'منى سعد العتيبي', { kind: 'student', name: 'منى سعد العتيبي' })).status, 500)
+  assert.equal((await d.login('sub-fail', 'fail@gmail.com', 'منى سعد العتيبي', { kind: 'student', studentId: '4400', phone: '0500000000', name: 'منى سعد العتيبي' })).status, 500)
   await db.prepare('ALTER TABLE identities_x RENAME TO identities').run()
   assert.equal(await count('SELECT count(*) n FROM users'), users)
-  assert.equal((await d.login('sub-fail', 'fail@gmail.com', 'منى سعد العتيبي', { kind: 'student', name: 'منى سعد العتيبي' })).created, true)
+  assert.equal((await d.login('sub-fail', 'fail@gmail.com', 'منى سعد العتيبي', { kind: 'student', studentId: '4400', phone: '0500000000', name: 'منى سعد العتيبي' })).created, true)
   // فشل في منتصف إنشاء الحساب: الدفعة كلها تتراجع
   await db.prepare("CREATE TRIGGER boom BEFORE INSERT ON identities BEGIN SELECT RAISE(ABORT,'boom'); END").run()
-  assert.equal((await new Device().login('sub-half', 'half@gmail.com', 'لمى سعد العتيبي', { kind: 'student', name: 'لمى سعد العتيبي' })).status, 500)
+  assert.equal((await new Device().login('sub-half', 'half@gmail.com', 'لمى سعد العتيبي', { kind: 'student', studentId: '4400', phone: '0500000000', name: 'لمى سعد العتيبي' })).status, 500)
   await db.prepare('DROP TRIGGER boom').run()
   assert.equal(await count("SELECT count(*) n FROM users WHERE email='half@gmail.com'"), 0)
 })
 await step('لا وصول لبيانات غيرك، ولا استيلاء بالبريد', async () => {
-  await other.login('sub-other', 'other@gmail.com', 'دانة سعد العتيبي', { kind: 'student', name: 'دانة سعد العتيبي' })
+  await other.login('sub-other', 'other@gmail.com', 'دانة سعد العتيبي', { kind: 'student', studentId: '4400', phone: '0500000000', name: 'دانة سعد العتيبي' })
   assert.equal((await other.bytes('/api/nasj/files/' + file.id)).status, 404)
   const peek = await other.req(R + '?club=' + clubs[0])
   assert.ok(peek.status !== 200 || peek.records.length === 0, JSON.stringify(peek).slice(0, 400))
@@ -185,7 +185,7 @@ await step('لا وصول لبيانات غيرك، ولا استيلاء بال
   // حساب Google آخر يحمل البريد نفسه لا يدخل الحساب القائم
   const thief = new Device()
   assert.equal((await thief.login('sub-thief', STUDENT[1], STUDENT[2])).needsSignup, true)
-  assert.equal((await thief.login('sub-thief', STUDENT[1], STUDENT[2], { kind: 'student', name: STUDENT[2] })).status, 409)
+  assert.equal((await thief.login('sub-thief', STUDENT[1], STUDENT[2], { kind: 'student', studentId: '4400', phone: '0500000000', name: STUDENT[2] })).status, 409)
   await thief.no(401, '/api/nasj/me/summary')
 })
 await step('تغيّر بريد حساب Google نفسه: الحساب والبيانات كما هي، ولا يأخذ بريد غيره', async () => {

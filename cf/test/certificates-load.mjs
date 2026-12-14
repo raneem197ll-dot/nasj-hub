@@ -59,7 +59,7 @@ let checks = 0, worst = { n: 0, path: '' }
 const tests = [], test = (name, fn) => tests.push([name, fn])
 async function signup(email, extra = {}, name = NAME) {
   const b = new Browser()
-  await b.ok(G, { credential: await token(email, name), kind: 'student', name, ...extra })
+  await b.ok(G, { credential: await token(email, name), kind: 'student', studentId: '4400', phone: '0500000000', name, ...extra })
   b.id = (await b.ok('/api/nasj/session')).user.id
   return b
 }
@@ -81,7 +81,7 @@ const call = async (b, path, data) => {
 }
 const size = async () => (await db.prepare('SELECT 1').all()).meta.size_after
 await founderInvite('load-invite', 'founder@gmail.com')
-boss = await signup('founder@gmail.com', { kind: 'founder', invite: 'load-invite' }, 'سارة أحمد القحطاني')
+boss = await signup('founder@gmail.com', { kind: 'founder', studentId: '4400', phone: '0500000000', invite: 'load-invite' }, 'سارة أحمد القحطاني')
 const club = (await boss.ok(A, { action: 'club', name: 'نادي القياس', owner: 'founder@gmail.com' })).id
 // نصف المشاركين لهم حسابات
 for (let i = 0; i < 500; i++) await db.prepare('INSERT INTO users(id,email,name) VALUES(?,?,?)').bind('load' + i, `p${i * 2}@gmail.com`, 'مشارك رقم ' + i * 2).run()

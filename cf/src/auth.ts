@@ -19,6 +19,13 @@ function studentId(v: unknown) {
   need(!s || /^[A-Za-z0-9\-/]+$/.test(s), 'الرقم الجامعي: أرقام وحروف لاتينية فقط', 422)
   return s
 }
+/** جوال سعودي (05XXXXXXXX) أو دولي يبدأ بـ +. */
+function phone(v: unknown) {
+  let s = txt(v ?? '', 24, false).replace(/[٠-٩]/g, d => String(d.charCodeAt(0) - 1632)).replace(/[۰-۹]/g, d => String(d.charCodeAt(0) - 1776)).replace(/[\s()-]/g, '')
+  s = s.replace(/^(?:\+|00)?966(?=5\d{8}$)/, '0').replace(/^(?=5\d{8}$)/, '0')
+  need(/^(05\d{8}|\+\d{8,15})$/.test(s), 'اكتبوا رقم جوال صحيحًا مثل 05XXXXXXXX', 422)
+  return s
+}
 
 const find = (env: Env, sub: string) => one<{ user: string }>(env.DB, 'SELECT user FROM identities WHERE sub=?', sub)
 // ما أُعدّ لبريده قبل تسجيله (شهادات وعضويات) يصبح في حسابه. البريد هنا مؤكد من Google.
@@ -96,13 +103,16 @@ export async function google(env: Env, req: Request, d: any): Promise<{ body: ob
   const firm = kind === 'company' ? { company: txt(d.company ?? '', 120, false), title: txt(d.title ?? '', 100, false) } : null
   need(!(await one(env.DB, 'SELECT id FROM users WHERE email=?', id.email)), 'تعذر التسجيل بهذا البريد', 409)
 
+  const mobile = phone(d.phone)
+  const student = kind === 'company' ? '' : studentId(d.studentId)
+  need(kind === 'company' || student, 'الرقم الجامعي مطلوب', 422)
   const user = uid(), db = env.DB
   try {
   if (kind === 'founder') {
     const code = await digest(txt(d.invite, 100, false))
     const valid = 'SELECT 1 FROM founder_invites WHERE code=? AND person IS NULL AND email=? AND expires>?'
     await db.batch([
-      db.prepare(`INSERT INTO users(id,email,name,student) SELECT ?,?,?,'' WHERE EXISTS(${valid})`).bind(user, id.email, name, code, id.email, now()),
+      db.prepare(`INSERT INTO users(id,email,name,student,phone) SELECT ?,?,?,?,? WHERE EXISTS(${valid})`).bind(user, id.email, name, student, mobile, code, id.email, now()),
       db.prepare('UPDATE founder_invites SET person=? WHERE code=? AND person IS NULL AND email=? AND expires>? AND EXISTS(SELECT 1 FROM users WHERE id=?)').bind(user, code, id.email, now(), user),
       db.prepare('INSERT INTO identities SELECT ?,id FROM users WHERE id=?').bind(id.sub, user),
     ])
@@ -110,7 +120,7 @@ export async function google(env: Env, req: Request, d: any): Promise<{ body: ob
     await run(db, 'INSERT INTO platform_log(actor,action,target,detail,stamp) VALUES(?,?,?,?,?)', user, 'تفعيل منشئ', user, 'دعوة خاصة', now())
   } else {
     await db.batch([
-      db.prepare('INSERT INTO users(id,email,name,student) VALUES(?,?,?,?)').bind(user, id.email, name, studentId(d.studentId)),
+      db.prepare('INSERT INTO users(id,email,name,student,phone) VALUES(?,?,?,?,?)').bind(user, id.email, name, student, mobile),
       db.prepare('INSERT INTO identities VALUES(?,?)').bind(id.sub, user),
       ...(firm?.company ? [db.prepare("INSERT INTO company_applications VALUES(?,?,?,'pending','',?,0,NULL)").bind(uid(), user,
         JSON.stringify({ company: firm.company, sector: 'غير محدد', website: '', rep: name, title: firm.title, about: '', skills: [], domain: id.email.split('@')[1], email: id.email }), now())] : []),

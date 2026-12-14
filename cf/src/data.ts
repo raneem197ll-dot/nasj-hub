@@ -12,8 +12,8 @@ const stamp = (col: string) => `strftime('%Y-%m-%d',${col},'unixepoch','+3 hours
 
 // كل مجموعة تُرجع scope للتحقق من الصلاحية، وuser وactivity وday للتصفية
 const SETS: Record<string, Set_> = {
-  members: { label: 'الأعضاء', right: 'members', columns: [['name', 'الاسم'], ['email', 'البريد'], ['student', 'الرقم الجامعي'], ['unit', 'اللجنة'], ['position', 'المنصب'], ['since', 'منذ'], ['state', 'الحالة']],
-    sql: "SELECT m.unit scope,u.id user,'' activity,m.since day,u.name,u.email,u.student,m.position,m.since,CASE m.state WHEN 'active' THEN 'نشط' ELSE 'منتهٍ' END state FROM members m JOIN users u ON u.id=m.user WHERE m.c=?1 ORDER BY u.name" },
+  members: { label: 'الأعضاء', right: 'members', columns: [['name', 'الاسم'], ['email', 'البريد'], ['student', 'الرقم الجامعي'], ['phone', 'الجوال'], ['unit', 'اللجنة'], ['position', 'المنصب'], ['since', 'منذ'], ['state', 'الحالة']],
+    sql: "SELECT m.unit scope,u.id user,'' activity,m.since day,u.name,u.email,u.student,u.phone,m.position,m.since,CASE m.state WHEN 'active' THEN 'نشط' ELSE 'منتهٍ' END state FROM members m JOIN users u ON u.id=m.user WHERE m.c=?1 ORDER BY u.name" },
   tasks: { label: 'المهام', right: 'view', columns: [['title', 'المهمة'], ['name', 'المكلف'], ['unit', 'اللجنة'], ['due', 'الموعد'], ['state', 'الحالة'], ['skill', 'المهارة'], ['points', 'النقاط المعتمدة']],
     sql: `SELECT r.scope,r.target user,'' activity,json_extract(r.body,'$.due') day,r.title,p.name,json_extract(r.body,'$.due') due,r.state,json_extract(r.body,'$.skill') skill,json_extract(r.body,'$.earned') points
       FROM records r LEFT JOIN users p ON p.id=r.target WHERE r.c=?1 AND r.kind='task' AND r.deleted=0 ORDER BY r.created DESC` },

@@ -95,7 +95,7 @@ async function users(env: Env, q: URLSearchParams) {
   return { rows, total: total!.n, from, page: PAGE }
 }
 async function userDetail(env: Env, u: Who, id: string) {
-  const p = await one(env.DB, 'SELECT u.id,u.name,u.email,u.student,m.created,m.last_login FROM users u LEFT JOIN user_meta m ON m.user=u.id WHERE u.id=?', id)
+  const p = await one(env.DB, 'SELECT u.id,u.name,u.email,u.student,u.phone,m.created,m.last_login FROM users u LEFT JOIN user_meta m ON m.user=u.id WHERE u.id=?', id)
   need(p, 'الحساب غير موجود', 404)
   await security(env, 'view_user', id, u.id).run()  // الوصول لبيانات شخصية يُسجَّل
   return {
@@ -268,7 +268,7 @@ export async function action(env: Env, u: Who, d: any) {
   }
   if (a === 'export_users') {
     can('users.manage'); can('users.read')
-    const rows = await all(db, 'SELECT u.name,u.email,u.student,m.created,m.last_login FROM users u LEFT JOIN user_meta m ON m.user=u.id ORDER BY u.name LIMIT 5000')
+    const rows = await all(db, 'SELECT u.name,u.email,u.student,u.phone,m.created,m.last_login FROM users u LEFT JOIN user_meta m ON m.user=u.id ORDER BY u.name LIMIT 5000')
     await db.batch([log('export_users', 'users', String(rows.length)), security(env, 'export_users', '', u.id, String(rows.length))])
     return { rows }
   }

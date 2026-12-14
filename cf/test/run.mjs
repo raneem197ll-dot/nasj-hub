@@ -59,7 +59,7 @@ let checks = 0, worst = { n: 0, path: '' }
 const tests = [], test = (name, fn) => tests.push([name, fn])
 async function signup(email, extra = {}, name = NAME) {
   const b = new Browser()
-  await b.ok(G, { credential: await token(email, name), kind: 'student', name, ...extra })
+  await b.ok(G, { credential: await token(email, name), kind: 'student', studentId: '4400', phone: '0500000000', name, ...extra })
   b.id = (await b.ok('/api/nasj/session')).user.id
   return b
 }
@@ -72,7 +72,7 @@ test('رفض رموز Google المزوّرة', async () => {
   const b = new Browser(), e = 'x@gmail.com'
   for (const bad of [await token(e, NAME, {}, forger.privateKey), await token(e, NAME, { aud: 'other' }), await token(e, NAME, { exp: 1 }),
     await token(e, NAME, { email_verified: false }), await token(e, NAME, { iss: 'https://evil.test' }), await token(e, NAME, {}, pair.privateKey, 'none'), 'a.b.c', 'junk'])
-    await b.no(401, G, { credential: bad, kind: 'student', name: NAME })
+    await b.no(401, G, { credential: bad, kind: 'student', studentId: '4400', phone: '0500000000', name: NAME })
   assert.equal(b.cookie, '')
 })
 test('رفض الطلبات من خارج الموقع', async () => {
@@ -83,8 +83,8 @@ test('رفض الطلبات من خارج الموقع', async () => {
 })
 test('تسجيل الطالب وقيود البريد والاسم', async () => {
   const b = new Browser()
-  await b.no(422, G, { credential: await token('a@ut.edu.sa', NAME), kind: 'student', name: NAME })
-  await b.no(422, G, { credential: await token('a@gmail.com', NAME), kind: 'student', name: 'نورة العتيبي' })
+  await b.no(422, G, { credential: await token('a@ut.edu.sa', NAME), kind: 'student', studentId: '4400', phone: '0500000000', name: NAME })
+  await b.no(422, G, { credential: await token('a@gmail.com', NAME), kind: 'student', studentId: '4400', phone: '0500000000', name: 'نورة العتيبي' })
   await b.no(422, G, { credential: await token('a@gmail.com', NAME), kind: 'admin', name: NAME })
   assert.equal((await b.ok(G, { credential: await token('a@gmail.com', NAME) })).needsSignup, true)
   student = await signup('student@gmail.com')
@@ -94,12 +94,12 @@ test('تسجيل الطالب وقيود البريد والاسم', async () =>
 })
 test('حساب المنشئ بدعوة واحدة لبريد محدد', async () => {
   await founderInvite('secret-1', 'founder@gmail.com'); await founderInvite('old', 'late@gmail.com', -1)
-  const b = new Browser(), body = async (email, invite) => ({ credential: await token(email, NAME), kind: 'founder', name: NAME, invite })
+  const b = new Browser(), body = async (email, invite) => ({ credential: await token(email, NAME), kind: 'founder', studentId: '4400', phone: '0500000000', name: NAME, invite })
   await b.no(403, G, await body('other@gmail.com', 'secret-1'))
   await b.no(403, G, await body('late@gmail.com', 'old'))
   await b.no(403, G, await body('founder@gmail.com', 'wrong'))
   assert.equal((await db.prepare("SELECT count(*) n FROM users WHERE email IN ('other@gmail.com','late@gmail.com','founder@gmail.com')").first()).n, 0)
-  founder = await signup('founder@gmail.com', { kind: 'founder', invite: 'secret-1' })
+  founder = await signup('founder@gmail.com', { kind: 'founder', studentId: '4400', phone: '0500000000', invite: 'secret-1' })
   assert.equal((await founder.ok('/api/nasj/session')).user.founder, true)
   assert.equal((await student.ok('/api/nasj/session')).user.founder, false)
 })
@@ -108,7 +108,7 @@ test('الشركات ظاهرة من أول دخول، والمنشئ يقدر �
   assert.equal((await student.ok(C)).visible, true)
   await student.no(404, C, { action: 'toggle', open: false })
   await founder.ok(C, { action: 'toggle', open: false })
-  await b.no(403, G, { credential: await token('rep@acme.sa', NAME), kind: 'company', name: NAME })
+  await b.no(403, G, { credential: await token('rep@acme.sa', NAME), kind: 'company', phone: '0500000000', name: NAME })
   assert.equal((await student.ok(C)).visible, false)
   await student.no(404, C, { action: 'apply' })
   await student.no(404, C, { action: 'toggle', open: true })
@@ -116,8 +116,8 @@ test('الشركات ظاهرة من أول دخول، والمنشئ يقدر �
 })
 test('مسؤول الشركة: تسجيل ثم طلب ثم اعتماد المنشئ', async () => {
   const b = new Browser()
-  await b.no(422, G, { credential: await token('rep@gmail.com', NAME), kind: 'company', name: NAME })
-  rep = await signup('rep@acme.sa', { kind: 'company' })
+  await b.no(422, G, { credential: await token('rep@gmail.com', NAME), kind: 'company', phone: '0500000000', name: NAME })
+  rep = await signup('rep@acme.sa', { kind: 'company', phone: '0500000000' })
   const form = { action: 'apply', company: 'شركة أكمي', sector: 'صناعة', rep: NAME, title: 'مديرة الموارد' }
   const { id } = await rep.ok(C, form)
   await rep.no(409, C, form)
@@ -132,7 +132,7 @@ test('مسؤول الشركة: تسجيل ثم طلب ثم اعتماد المن
   const s = await rep.ok(C)
   assert.equal(s.firms[0].role, 'admin'); assert.equal(s.firms[0].roleName, 'مدير الشركة'); assert.equal(s.firms.length, 1)
   // من كتب اسم الشركة عند التسجيل يصير له طلب ينتظر المنشئ، دون خطوة ثانية
-  const early = await signup('hr@globex.sa', { kind: 'company', company: 'شركة قلوبكس', title: 'مسؤولة التوظيف' })
+  const early = await signup('hr@globex.sa', { kind: 'company', phone: '0500000000', company: 'شركة قلوبكس', title: 'مسؤولة التوظيف' })
   assert.equal((await early.ok(C)).application.state, 'pending')
 })
 test('دعوة المقيّمين وحدود أدوارهم', async () => {
@@ -142,9 +142,9 @@ test('دعوة المقيّمين وحدود أدوارهم', async () => {
   await rep.no(422, C, { ...invite, role: '__proto__' })
   await student.no(404, C, invite)
   const code = new URL((await rep.ok(C, invite)).url).searchParams.get('invite')
-  const intruder = await signup('intruder@acme.sa', { kind: 'company' })
+  const intruder = await signup('intruder@acme.sa', { kind: 'company', phone: '0500000000' })
   await intruder.no(403, C, { action: 'accept', code })
-  reviewer = await signup('rev@acme.sa', { kind: 'company' })
+  reviewer = await signup('rev@acme.sa', { kind: 'company', phone: '0500000000' })
   await reviewer.ok(C, { action: 'accept', code })
   await reviewer.no(404, C, { action: 'accept', code })
   assert.deepEqual((await reviewer.ok(C)).firms[0].perms, ['review'])
@@ -864,7 +864,7 @@ test('الإعدادات والطوارئ: تُفرض في الخادم ويمك
   await founder.ok(ADM, { action: 'rollback', version: v.at(-1).seq, reason: 'انتهت' })
   await ix.plain.ok(ACT, { action: 'interests', types: [], topics: [] })
   await founder.ok(ADM, { action: 'config', reason: 'إيقاف التسجيل', config: { ...base, signup: false } })
-  await new Browser().no(503, G, { credential: await token('late.adm@gmail.com', NAME), kind: 'student', name: NAME })
+  await new Browser().no(503, G, { credential: await token('late.adm@gmail.com', NAME), kind: 'student', studentId: '4400', phone: '0500000000', name: NAME })
   await relogin(new Browser(), 'plain.adm@gmail.com')
   const off = { ...base, features: { ...base.features, certificates: { on: false, clubs: [] }, exports: { on: false, clubs: [ix.club] } } }
   await founder.ok(ADM, { action: 'config', reason: 'طوارئ', config: off })
@@ -951,7 +951,7 @@ test('التراجع عن الاستيراد: المضاف فقط، وما تغ�
 })
 test('التحقق من الأسماء والرقم الجامعي', async () => {
   await clear()
-  const tryName = async (email, name, extra = {}) => (await new Browser().req(G, { credential: await token(email, NAME), kind: 'student', name, ...extra })).status
+  const tryName = async (email, name, extra = {}) => (await new Browser().req(G, { credential: await token(email, NAME), kind: 'student', studentId: '4400', phone: '0500000000', name, ...extra })).status
   for (const bad of ['نورة سعد العتيبي2', 'نورة سعد ١٢٣', 'نورة سعد <b>', 'ن س ع']) assert.equal(await tryName('n1.val@gmail.com', bad), 422, bad)
   assert.equal(await tryName('n2.val@gmail.com', 'نورة سعد العتيبي', { studentId: '12a؟' }), 422)
   assert.equal(await tryName('n3.val@gmail.com', "Sara O'Brien Al-Harbi", { studentId: '٠٠٤٥١٢' }), 200)

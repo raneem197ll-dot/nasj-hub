@@ -204,9 +204,9 @@ async function users(host, reload) {
   state.onchange = () => { from = 0; load() }
   const note = status()
   const exporter = button('تصدير Excel', async () => {
-    if (!await ask('تصدير بيانات المستخدمين', { text: 'سيخرج ملف فيه أسماء وعناوين بريد. يُسجَّل هذا التصدير باسمكم.', yes: 'تصدير' })) return
-    act(exporter, note, { action: 'export_users' }, async out => save(await xlsx([{ name: 'المستخدمون', header: ['الاسم', 'البريد', 'الرقم الجامعي', 'أنشئ', 'آخر دخول'],
-      rows: out.rows.map(r => [r.name, r.email, r.student ?? '', when(r.created), when(r.last_login)]) }]), 'nasj-users.xlsx'))
+    if (!await ask('تصدير بيانات المستخدمين', { text: 'سيخرج ملف فيه أسماء وعناوين بريد وأرقام جوال. يُسجَّل هذا التصدير باسمكم.', yes: 'تصدير' })) return
+    act(exporter, note, { action: 'export_users' }, async out => save(await xlsx([{ name: 'المستخدمون', header: ['الاسم', 'البريد', 'الرقم الجامعي', 'رقم الجوال', 'أنشئ', 'آخر دخول'],
+      rows: out.rows.map(r => [r.name, r.email, r.student ?? '', r.phone ?? '', when(r.created), when(r.last_login)]) }]), 'nasj-users.xlsx'))
   })
   host.append(card(field('بحث بالاسم أو البريد', q), field('الحالة', state), allowed('users.manage') ? exporter : null, note), card(list))
   await load()
