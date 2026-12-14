@@ -13,6 +13,7 @@ writeFileSync(new URL('fonts.css', out), (html.match(/@font-face\{font-family:"(
 mkdirSync(new URL('vendor/', out), { recursive: true })
 for (const f of ['pdf.js', 'certificates.js', 'mine.js', 'sheet.js', 'ui.js', 'data.js', 'reports.js', 'docfill.js', 'notice.js', 'club.js', 'founder.js', 'founder.css', 'founder.html']) copyFileSync(new URL('../web/' + f, import.meta.url), new URL(f, out))
 writeFileSync(new URL('vendor/qrcode.js', out), readFileSync(new URL('../node_modules/qrcode-generator/qrcode.js', import.meta.url), 'utf8') + '\nexport default qrcode\n')
+for (const f of ['privacy.html', 'terms.html']) copyFileSync(new URL('../../public/' + f, import.meta.url), new URL(f, out))
 writeFileSync(new URL('index.html', out), html)
 writeFileSync(new URL('_headers', out), `/*
   X-Content-Type-Options: nosniff
