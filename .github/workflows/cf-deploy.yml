@@ -1,0 +1,40 @@
+# نشر يدوي فقط، ولا يعمل عند رفع الكود. الإنتاج يتطلب موافقة في إعدادات البيئة «production» على GitHub.
+name: نشر نسخة Cloudflare (يدوي)
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: البيئة
+        type: choice
+        options: [staging, production]
+        default: staging
+permissions:
+  contents: read
+concurrency: cf-deploy-${{ inputs.target }}
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.target }}
+    defaults:
+      run:
+        working-directory: cf
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: release-candidate }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: cf/package-lock.json }
+      - run: npm ci
+      - run: npm run typecheck && npm run build && npm test
+      - run: npm run deploy:${{ inputs.target }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      # مفتاح التحقق بخطوتين: يُنشأ مرة واحدة ولا يظهر في السجل ولا يتغير بعدها
+      - name: MFA_KEY
+        run: |
+          if ! npx wrangler secret list --env ${{ inputs.target }} | grep -q '"MFA_KEY"'; then
+            openssl rand -base64 32 | npx wrangler secret put MFA_KEY --env ${{ inputs.target }}
+          fi
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
