@@ -21,8 +21,8 @@
     },
     "production": {
       "name": "nasj",
-      "d1_databases": [{ "binding": "DB", "database_name": "nasj", "database_id": "REPLACE_AFTER_CREATE", "migrations_dir": "migrations" }],
-      "kv_namespaces": [{ "binding": "FILES", "id": "REPLACE_AFTER_CREATE" }],
+      "d1_databases": [{ "binding": "DB", "database_name": "nasj", "database_id": "0809df33-8769-4fe7-8f8d-72f285211ce7", "migrations_dir": "migrations" }],
+      "kv_namespaces": [{ "binding": "FILES", "id": "8ae8bda057444ef781280b13c3334e3c" }],
       "triggers": { "crons": ["0 * * * *"] },
       "vars": { "NASJ_URL": "https://nasjhub.com", "GOOGLE_CLIENT_ID": "REPLACE_PRODUCTION_CLIENT_ID" },
       "workers_dev": false,
