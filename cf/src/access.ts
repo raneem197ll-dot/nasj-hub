@@ -22,6 +22,7 @@ export class Club {
   // خمسة استعلامات مهما كان عدد الأندية: D1 المجاني يسمح بـ50 استعلامًا للطلب
   // light: للوحة والملخص نحمّل من الأعضاء صاحب الطلب وحاملي التفويضات فقط، فلا تُقرأ عضوية الأندية كلها مع كل فتحة
   static async loadMany(env: Env, ids: string[], me: Who, light = false) {
+    if (!ids.length) return new Map<string, Club>()
     const db = env.DB, set = JSON.stringify([...new Set(ids)]), within = 'IN (SELECT value FROM json_each(?))'
     const clubs = await all(db, `SELECT id,owner,name,open,info,coalesce((SELECT suspended FROM club_flags f WHERE f.c=clubs.id),0) suspended FROM clubs WHERE id ${within}`, set)
     const units = await all(db, `SELECT c,id,parent,kind,name,info FROM units WHERE c ${within}`, set)

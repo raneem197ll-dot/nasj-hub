@@ -32,7 +32,9 @@ async function signIn(env: Env, req: Request, user: string, email: string) {
   const cookie = await start(env, req, user)
   const changed = await run(env.DB, 'UPDATE users SET email=?1 WHERE id=?2 AND email<>?1 AND NOT EXISTS(SELECT 1 FROM users WHERE email=?1)', email, user)
   if (changed.meta.changes) await run(env.DB, 'INSERT INTO platform_log(actor,action,target,detail,stamp) VALUES(?,?,?,?,?)', user, 'email', user, 'تغيّر بريد Google', now())
-  await claimPending(env, user, email)
+  // Preserve access by Google subject, but never claim records for a conflicting address.
+  if (await one(env.DB, 'SELECT 1 FROM users WHERE id=? AND email=?', user, email))
+    await claimPending(env, user, email)
   await env.DB.batch([
     env.DB.prepare('INSERT INTO user_meta(user,last_login) VALUES(?,?) ON CONFLICT(user) DO UPDATE SET last_login=excluded.last_login').bind(user, now()),
     env.DB.prepare("INSERT INTO security_log(ts,kind,user) VALUES(?,'login',?)").bind(now(), user),

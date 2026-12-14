@@ -132,7 +132,7 @@ async function route(req: Request, env: Env): Promise<Response> {
     return json(await challenges.importText(env, u, await req.formData()))
   }
   if (path === P + '/challenges') {
-    if (get) return json(await challenges.studentList(env, u))
+    if (get) return json(await challenges.studentList(env, u, url.searchParams.get('cursor') ?? ''))
     await limit(env, 'challenge' + u.id, 60)
     return json(await challenges.studentAct(env, u, await body(req)))
   }
@@ -152,6 +152,7 @@ async function route(req: Request, env: Env): Promise<Response> {
     return json(['apply', 'approve', 'reject', 'cancel'].includes(d.action) ? await portal.decide(env, u, d) : await access.action(env, u, d))
   }
   if (get && /^\/api\/nasj\/core\/mine(\/[0-9a-f]{32})?$/.test(path)) return myCertificatePage()
+  if (get && path === P + '/me/dashboard') return json(await portal.dashboard(env, u))
   if (get && path === P + '/me/summary') return json(await portal.summary(env, u))
   if (get && path === P + '/me/export') return json(await portal.summary(env, u), 200, { 'Content-Disposition': 'attachment; filename="nasj-my-data.json"' })
   if (path === P + '/paths') {
@@ -189,7 +190,7 @@ async function route(req: Request, env: Env): Promise<Response> {
   if (get && (m = /^\/api\/nasj\/plus\/photo\/([0-9a-f]+)$/.exec(path))) return plus.photo(env, u, m[1])
 
   if (path === P + '/activities') {
-    if (get) return json(await activities.listing(env, u))
+    if (get) return json(await activities.listing(env, u, url.searchParams.get('view') === 'dashboard'))
     await limit(env, 'activity' + u.id, 120)
     return json(await activities.action(env, u, await body(req)))
   }

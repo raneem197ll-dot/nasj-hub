@@ -13,7 +13,7 @@ const CSS = `.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140
 dialog.shot{max-width:min(920px,94vw);padding:10px}dialog.shot img{display:block;max-width:100%;max-height:74vh;margin:0 auto 8px;border-radius:10px}
 @media(max-width:600px){.kpis{grid-template-columns:1fr 1fr}.shots{grid-template-columns:1fr 1fr}}`
 
-const when = (day, long = true) => new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn', { timeZone: 'UTC', weekday: long ? 'long' : undefined, day: 'numeric', month: 'long' }).format(new Date(day + 'T00:00:00Z'))
+const when = (day, long = true) => !day || !Number.isFinite(Date.parse(day + 'T00:00:00Z')) ? 'التاريخ غير محدد' : new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn', { timeZone: 'UTC', weekday: long ? 'long' : undefined, day: 'numeric', month: 'long' }).format(new Date(day + 'T00:00:00Z'))
 const STATE = { open: 'مفتوح', active: 'قيد التنفيذ', requested: 'جديد', waiting: 'انتظار', submitted: 'بانتظار الاعتماد', approved: 'معتمد', returned: 'معاد' }
 const line = (title, note, action) => el('div', { className: 'item' }, el('div', {}, el('h3', { textContent: title }), note ? el('small', { textContent: note }) : null), action ? el('div', { className: 'row' }, action) : null)
 const empty = text => el('div', { className: 'panel mut', textContent: text })
@@ -30,7 +30,7 @@ function cards(d, open) {
     ['requests', 'طلبات الطلاب', d.requests.join.length + d.requests.registrations.reduce((n, r) => n + r.count, 0), () => [
       ...d.requests.join.map(r => line(r.name, 'طلب انضمام · ' + (STATE[r.state] ?? r.state), button('مراجعة', () => open('application')))),
       ...d.requests.registrations.map(r => line(r.title, r.count + ' تسجيل بانتظار القبول', button('مراجعة', activity(r.id))))], 'لا طلبات بانتظاركم.'],
-    ['speakers', 'المتحدثون', d.speakers.length, () => [...new Set(d.speakers.map(s => s.name))].map(name => folder(name, d.speakers.filter(s => s.name === name).length + ' مشاركة',
+    ['speakers', 'المتحدثون', new Set(d.speakers.map(s => s.name)).size, () => [...new Set(d.speakers.map(s => s.name))].map(name => folder(name, d.speakers.filter(s => s.name === name).length + ' مشاركة',
       d.speakers.filter(s => s.name === name).map(s => line(s.title, when(s.day), button('النشاط', activity(s.id)))))), 'أضيفوا أسماء المتحدثين عند نشر النشاط، وتظهر هنا.'],
     ['partners', 'الرعايات والشراكات', d.partners.length, () => [...d.partners.map(p => line(p.title, [STATE[p.state] ?? p.state, p.details].filter(Boolean).join(' · '))), button('فتح سجل الشراكات', () => open('partner'))], 'لا رعايات مسجلة.'],
   ]
@@ -43,9 +43,10 @@ function cards(d, open) {
       detail.hidden = was
       if (was) return
       b.setAttribute('aria-expanded', 'true')
-      const rows = list()
+      let rows
+      try { rows = list() } catch { rows = [empty('تعذر عرض التفاصيل. أعيدوا تحميل لوحة النادي.')] }
       detail.replaceChildren(el('h2', { textContent: title }), ...(count ? rows : [empty(none), ...(key === 'partners' ? rows : [])]))
-      detail.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest' })
+      detail.scrollIntoView?.({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest' })
     })
     b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', 'kpi-detail')
     b.append(el('strong', { textContent: count }), el('span', { textContent: title }))

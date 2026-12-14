@@ -191,8 +191,11 @@ await step('لا وصول لبيانات غيرك، ولا استيلاء بال
 await step('تغيّر بريد حساب Google نفسه: الحساب والبيانات كما هي، ولا يأخذ بريد غيره', async () => {
   const d = new Device(); await d.login('sub-student', 'noura.new@gmail.com', STUDENT[2]); await intact(d, 'بريد جديد')
   assert.equal(await count("SELECT count(*) n FROM users WHERE email='noura.new@gmail.com' AND id=?", ids.student), 1)
+  await db.prepare("UPDATE certificates SET person=NULL,email='other@gmail.com' WHERE email='late@gmail.com'").run()
+  assert.equal(await count("SELECT count(*) n FROM certificates WHERE person IS NULL AND email='other@gmail.com'"), 1)
   const e = new Device(); await e.login('sub-student', 'other@gmail.com', STUDENT[2]); assert.equal(await e.id(), ids.student)
   assert.equal(await count("SELECT count(*) n FROM users WHERE email='other@gmail.com' AND id=?", ids.student), 0)
+  assert.equal(await count("SELECT count(*) n FROM certificates WHERE person IS NULL AND email='other@gmail.com'"), 1)
 })
 await step('استعادة حساب فُقد حساب Google الخاص به', async () => {
   const lost = new Device(); await lost.login('sub-student', 'noura.new@gmail.com', STUDENT[2])

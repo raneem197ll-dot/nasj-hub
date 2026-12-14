@@ -286,7 +286,7 @@ async function review(env: Env, x: Ctx, id: unknown) {
   const names = new Map((await members(db, x.firm)).map(p => [p.user, p.name]))
   const rubric = j<[string, number][]>(e.rubric, [])
   const state = res ? 'done' : s.state
-  return { id: e.id, challenge: e.challenge, title: e.title, details: e.details, deliver: m.deliver, types: m.types, mode: m.mode, pass_mark: m.pass_mark,
+  return { viewer: x.u.id, id: e.id, challenge: e.challenge, title: e.title, details: e.details, deliver: m.deliver, types: m.types, mode: m.mode, pass_mark: m.pass_mark,
     rubric, levels: m.levels ?? [], name: blind ? await alias(e.id) : student!.name, blind, work: e.work, links, files, created: e.created,
     auto_match: m.mode === 'hybrid' && e.answer ? e.work.trim().toLocaleLowerCase() === e.answer.toLocaleLowerCase() : null,
     state, stateName: STATE_NAMES[state], rev: s.rev, assignee: s.assignee, assigneeName: names.get(s.assignee) ?? '',
@@ -318,10 +318,12 @@ async function finalise(x: Ctx, e: Row, s: State, data: Row, before: number) {
   const [first] = await db.batch([
     db.prepare('UPDATE entries SET result=? WHERE id=? AND result IS NULL AND coalesce((SELECT rev FROM review_state WHERE entry=?),0)=?').bind(result, e.id, e.id, before),
     db.prepare('INSERT INTO evaluation_versions(entry,version,actor,stamp,result,rubric) SELECT ?,?,?,?,?,? WHERE changes()=1').bind(e.id, version, x.u.id, now(), result, e.rubric),
+    db.prepare(`INSERT INTO notifications(id,user,key,title,body,link,created)
+      SELECT lower(hex(randomblob(12))),?,?,?,?,?,? WHERE changes()=1`)
+      .bind(e.student, `result:${e.id}:${version}`, 'وصل تقييمكم', String(e.title).slice(0, 300), '?view=overview&tab=challenge&id=' + e.challenge, now()),
     putState(db, { ...s, state: 'done', rev: s.rev + 1, data: js(data) }, before),
   ])
   need(first.meta.changes, CHANGED, 409)
-  await notify(db, [e.student], `result:${e.id}:${version}`, 'وصل تقييمكم', e.title, '?view=overview&tab=challenge&id=' + e.challenge)
 }
 
 async function evaluate(env: Env, x: Ctx, d: Row) {
@@ -686,7 +688,7 @@ async function opportunity(env: Env, x: Ctx, d: Row) {
 // ───── صفحات الشركة ─────
 export async function read(env: Env, u: Who, q: URLSearchParams) {
   const x = await ctx(env, u, q.get('firm')), db = x.db, s = q.get('s') || 'dashboard'
-  const head = { firm: x.firm, name: x.name, role: x.role, roleName: ROLES[x.role][0], perms: [...x.perms].sort(), sandbox: x.sandbox,
+  const head = { viewer: x.u.id, firm: x.firm, name: x.name, role: x.role, roleName: ROLES[x.role][0], perms: [...x.perms].sort(), sandbox: x.sandbox,
     firms: x.firms.map(f => ({ firm: f.firm, name: f.name })), types: TYPES, modes: { manual: 'يدوي بمعايير موزونة', hybrid: 'هجين: مطابقة آلية تساعد المقيّم', auto: 'آلي: مطابقة نصية', staged: 'مرحلتان: تقييم ثم اعتماد' },
     today: today(), roles: Object.fromEntries(Object.entries(ROLES).map(([k, v]) => [k, v[0]])) }
   const out = (data: unknown) => ({ ...head, data })
@@ -844,22 +846,36 @@ async function studentChallenge(env: Env, u: Who, id: unknown) {
   need(!t!.sandbox || (await firmsOf(env.DB, u.id)).some(f => f.firm === t!.issuer), 'التحدي غير موجود', 404)
   return { t: t!, m, p, mine }
 }
-export async function studentList(env: Env, u: Who) {
+export async function studentList(env: Env, u: Who, cursor = '') {
   await visibleToStudents(env, u)
-  const mine = new Map((await all(env.DB, 'SELECT challenge,result FROM entries WHERE student=?', u.id)).map(r => [r.challenge, r.result]))
-  const own = new Set((await firmsOf(env.DB, u.id)).map(f => f.firm))
-  const items = (await all(env.DB, `${CHALLENGE} ORDER BY c.due DESC LIMIT 200`)).flatMap(t => {
-    if (t.sandbox && !own.has(t.issuer)) return []
-    const m = meta(t), p = phase(t, m), entered = mine.has(t.id)
-    if (!entered && p !== 'active') return []
-    return [{ id: t.id, title: t.title, firm: t.firm, due: t.due, skills: m.skills, level: m.level, effort: m.effort, phase: p, entered, total: j<Row | null>(mine.get(t.id), null)?.total ?? null, sandbox: !!t.sandbox }]
+  need(!cursor || /^\d{4}-\d{2}-\d{2}:[a-zA-Z0-9_-]{1,128}$/.test(cursor), 'رابط الصفحة غير صالح', 422)
+  const size = 50, day = today()
+  // Apply visibility before pagination. Never fetch answers, submissions or other students' counts.
+  const rows = await all(env.DB, `SELECT c.id,c.title,c.due,f.name firm,m.data mdata,m.status mstatus,
+    m.publish_at,m.version,b.info,p.challenge IS NOT NULL paused,co.sandbox,
+    e.id IS NOT NULL entered,json_extract(e.result,'$.total') total
+    FROM challenges c JOIN firms f ON f.user=c.issuer LEFT JOIN challenge_meta m ON m.challenge=c.id
+    LEFT JOIN briefs b ON b.id=c.id LEFT JOIN paused p ON p.challenge=c.id LEFT JOIN companies co ON co.firm=c.issuer
+    LEFT JOIN entries e ON e.challenge=c.id AND e.student=?1
+    WHERE (coalesce(co.sandbox,0)=0 OR c.issuer=?1 OR EXISTS
+      (SELECT 1 FROM company_members cm WHERE cm.user=?1 AND cm.firm=c.issuer AND cm.active=1))
+    AND (e.id IS NOT NULL OR (c.due>=?2 AND p.challenge IS NULL
+      AND coalesce(m.status,'published')='published' AND coalesce(m.publish_at,'')<=?2))
+    AND (c.due,c.id)<(?3,?4) ORDER BY c.due DESC,c.id DESC LIMIT ?5`,
+    u.id, day, cursor ? cursor.slice(0,10) : '9999-12-31', cursor ? cursor.slice(11) : '~', size+1)
+  const items = rows.slice(0,size).map(t => {
+    const m = meta(t)
+    return { id: t.id, title: t.title, firm: t.firm, due: t.due, skills: m.skills, level: m.level,
+      effort: m.effort, phase: phase(t,m), entered: !!t.entered, total: t.total ?? null, sandbox: !!t.sandbox }
   })
-  return { items, left: await left(env.DB, u.id), terms: TERMS, types: TYPES, today: today() }
+  const last = items.at(-1)
+  return { items, next: rows.length > size && last ? last.due + ':' + last.id : null,
+    left: await left(env.DB, u.id), terms: TERMS, types: TYPES, today: day }
 }
 export async function studentView(env: Env, u: Who, id: string) {
   await visibleToStudents(env, u)
   const { t, m, p, mine } = await studentChallenge(env, u, id), db = env.DB
-  const out: Row = { id: t.id, title: t.title, firm: t.firm, details: t.details, due: t.due, rubric: j(t.rubric, []), levels: m.levels ?? [], phase: p, phaseName: PHASES[p],
+  const out: Row = { viewer: u.id, id: t.id, title: t.title, firm: t.firm, details: t.details, due: t.due, rubric: j(t.rubric, []), levels: m.levels ?? [], phase: p, phaseName: PHASES[p],
     skills: m.skills, types: m.types, typeNames: TYPES, level: m.level, effort: m.effort, deliver: m.deliver, blind: m.blind, mode: m.mode, pass_mark: m.pass_mark,
     left: await left(db, u.id), terms: TERMS, sandbox: !!t.sandbox, entry: null,
     drafts: await all(db, 'SELECT id,name,size FROM entry_files WHERE challenge=? AND student=? AND entry IS NULL ORDER BY created', t.id, u.id) }

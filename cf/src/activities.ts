@@ -56,13 +56,17 @@ function view(a: Act, p: Awaited<ReturnType<typeof prefs>>, pw: { edit: boolean;
   }
 }
 
-export async function listing(env: Env, u: Who) {
+export async function listing(env: Env, u: Who, compact = false) {
   const db = env.DB, since = today(-92)
   const p = await prefs(env, u.id)
-  const items = await all(db, `SELECT a.*,c.name club,
-      (SELECT count(*) FROM registrations r WHERE r.activity=a.id AND r.state='accepted') taken,
+  // The dashboard needs dates and status, not attachments, answers or seat counts.
+  const fields = compact
+    ? 'a.id,a.c,a.scope,a.title,a.day,a.start,a.type,a.topics,a.state,a.deadline,a.audience'
+    : 'a.*'
+  const items = await all(db, `SELECT ${fields},c.name club,
+      ${compact ? 'NULL' : "(SELECT count(*) FROM registrations r WHERE r.activity=a.id AND r.state='accepted')"} taken,
       (SELECT count(*) FROM registrations r WHERE r.activity=a.id AND r.state='pending') pending,
-      r.id mineId,r.state mineState,r.attended mineAttended,r.answer mineAnswer
+      r.id mineId,r.state mineState,${compact ? 'NULL mineAttended,NULL mineAnswer' : 'r.attended mineAttended,r.answer mineAnswer'}
     FROM activities a JOIN clubs c ON c.id=a.c LEFT JOIN registrations r ON r.activity=a.id AND r.user=?
     WHERE a.day>=? ORDER BY a.day,a.start LIMIT 200`, u.id, since)
   const joined = new Set((await all(db, "SELECT c FROM members WHERE user=? AND state='active' AND (until='' OR until>=?) UNION SELECT id FROM clubs WHERE owner=?", u.id, today(), u.id)).map(r => r.c as string))
@@ -76,10 +80,16 @@ export async function listing(env: Env, u: Who) {
     const pw = powers(clubs.get(a.c), a)
     if (!(a.audience === 'public' || joined.has(a.c) || mine || pw.edit || pw.review)) continue
     if (a.state !== 'open' && !(mine || pw.edit)) continue
-    out.push(view(a, p, pw, mine))
+    const item = view(a, p, pw, mine)
+    if (compact) {
+      const { typeName, closed, match, canEdit } = item
+      out.push({ id:a.id, c:a.c, title:a.title, day:a.day, start:a.start, state:a.state,
+        typeName, closed, match, canEdit, mine:mine ? {state:mine.state} : null,
+        ...(pw.review && {pending:a.pending}) })
+    } else out.push(item)
   }
-  const events = await all(db, `SELECT e.id,e.title,e.day,p.title program,p.c FROM program_events e JOIN programs p ON p.id=e.p WHERE p.c ${IDS} AND e.day>=? ORDER BY e.day`, JSON.stringify([...clubs.keys()]), today())
-  const publish = [...clubs.values()].map(c => ({
+  const events = compact || !clubs.size ? [] : await all(db, `SELECT e.id,e.title,e.day,p.title program,p.c FROM program_events e JOIN programs p ON p.id=e.p WHERE p.c ${IDS} AND e.day>=? ORDER BY e.day`, JSON.stringify([...clubs.keys()]), today())
+  const publish = compact ? [] : [...clubs.values()].map(c => ({
     c: c.id, club: c.name,
     scopes: [{ id: c.id, name: 'على مستوى النادي' }, ...[...c.units.values()].filter(x => x.kind !== 'task').map(x => ({ id: x.id, name: x.name }))]
       .filter(s => c.can('programs', s.id) || c.can('add', s.id)),
@@ -87,6 +97,7 @@ export async function listing(env: Env, u: Who) {
   })).filter(c => c.scopes.length)
   const attended = await all(db, 'SELECT r.id,a.title,a.day,a.type,c.name club,a.c,r.attended FROM registrations r JOIN activities a ON a.id=r.activity JOIN clubs c ON c.id=a.c WHERE r.user=? AND r.attended>0 ORDER BY a.day DESC', u.id)
   const unread = await one(db, 'SELECT count(*) n FROM notifications WHERE user=? AND read=0', u.id)
+  if (compact) return {items:out, interests:{chosen:p.chosen}, attended, unread:unread!.n}
   return { items: out, interests: p, types: TYPES, topics: TOPICS, publish, attended, today: today(), unread: unread!.n }
 }
 

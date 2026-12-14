@@ -254,6 +254,25 @@ test('التسجيل المتزامن لا يتجاوز السعة، والان�
   await outsider.no(403, V + '/' + id + '/names.csv')
   assert.equal((await s2.ok(V + '/' + id)).registrants, undefined)
 })
+test('لوحة خفيفة بنفس الصلاحيات والمهام ومواعيد النشاط', async () => {
+  const route = '/api/nasj/me/dashboard'
+  await new Browser().no(401, route)
+  for (const b of [chief, s1, outsider, founder]) {
+    const combined = await b.ok(route)
+    const {status:st, ...data} = await b.ok('/api/nasj/me/summary')
+    const {status:pt, ...paths} = await b.ok('/api/nasj/paths')
+    assert.deepEqual(combined.data, data)
+    assert.deepEqual(combined.paths, paths)
+    const brief = await b.ok(V+'?view=dashboard'), full = await b.ok(V)
+    assert.deepEqual(brief.attended, full.attended)
+    assert.equal(brief.unread,full.unread)
+    assert.equal(brief.interests.chosen,full.interests.chosen)
+    assert.deepEqual(brief.items, full.items.map(({id,c,title,day,start,state,typeName,closed,match,canEdit,mine,pending})=>({
+      id,c,title,day,start,state,typeName,closed,match,canEdit,mine:mine ? {state:mine.state} : null,
+      ...(pending!==undefined && {pending})
+    })))
+  }
+})
 test('القبول اليدوي: لا تجاوز للسعة، ولا مراجعة لطلب النفس، ولا من نادٍ آخر', async () => {
   const id = (await chief.ok(V, make({ approval: 'manual', capacity: 2 }))).id
   const regs = []
@@ -1071,9 +1090,22 @@ test('التقييم: الهوية مخفية، والتوزيع، واعتما�
   assert.equal((await tc.s1.ok(CH + '/' + tc.id)).entry.result, null, 'لا تظهر قبل الاعتماد')
   const wait = (await rep.ok(q + '&s=review&entry=' + tc.e1)).data
   await reviewer.no(403, CO, { firm, action: 'approve', id: tc.e1, rev: wait.rev })
+  // A notification key collision must roll back the entire batch.
+  const key = 'result:' + tc.e1 + ':1'
+  await db.prepare("INSERT INTO notifications(id,user,key) VALUES('collision',?,?)").bind(tc.s1.id,key).run()
+  try {
+    await rep.no(409, CO, { firm, action: 'approve', id: tc.e1, rev: wait.rev })
+    assert.equal(await count('SELECT count(*) n FROM evaluation_versions WHERE entry=?', tc.e1), 0)
+    assert.equal((await tc.s1.ok(CH + '/' + tc.id)).entry.result, null)
+  } finally {
+    await db.prepare("DELETE FROM notifications WHERE id='collision'").run()
+  }
   assert.equal((await rep.ok(CO, { firm, action: 'approve', id: tc.e1, rev: wait.rev })).state, 'done')
   await rep.no(409, CO, { firm, action: 'approve', id: tc.e1, rev: wait.rev + 1 })
   const got = (await tc.s1.ok(CH + '/' + tc.id)).entry
+  const fresh = new Browser()
+  await fresh.ok(G, { credential: await token('s1ch@gmail.com', NAME) })
+  assert.equal((await fresh.ok(CH + '/' + tc.id)).entry.result.total, 85)
   assert.equal(got.result.total, 85); assert.equal(got.canAppeal, true); assert.equal(got.result.annotations.length, 1)
   assert.equal(await count("SELECT count(*) n FROM notifications WHERE user=? AND key LIKE 'result:%'", tc.s1.id), 1)
   await tc.s2.no(409, CH, { action: 'appeal', id: tc.e1, reason: 'ليست لي' })
@@ -1418,6 +1450,27 @@ test('الهاكاثونات: اهتمام بلا تكرار، اقتراح بر
   assert.equal((await one.ok(H)).on, false)
   assert.equal((await new Browser().ok('/api/nasj/session')).hackathons, false)
   await db.prepare("DELETE FROM platform_settings WHERE key='config'").run()
+})
+test('تصفح أكثر من ٢٠٠ تحدٍ بنفس التاريخ مع بقاء النتيجة القديمة', async () => {
+  await tc.s1.no(422, CH + '?cursor=bad')
+  await db.prepare(`WITH RECURSIVE seq(n) AS (VALUES(1) UNION ALL SELECT n+1 FROM seq WHERE n<205)
+    INSERT INTO challenges(id,issuer,title,due) SELECT printf('abcde%08x',n),?,'page','2099-12-31' FROM seq`).bind(rep.id).run()
+  try {
+    const seen = new Set()
+    let next = '', found = false
+    do {
+      const page = await tc.s1.ok(CH + '?cursor=' + encodeURIComponent(next))
+      assert.ok(page.items.length <= 50)
+      for (const item of page.items) {
+        if (item.id === tc.id && item.entered && item.total != null) found = true
+        if (item.title === 'page') { assert.ok(!seen.has(item.id)); seen.add(item.id) }
+      }
+      next = page.next
+    } while (next)
+    assert.equal(seen.size,205); assert.ok(found)
+  } finally {
+    await db.prepare("DELETE FROM challenges WHERE title='page' AND due='2099-12-31'").run()
+  }
 })
 let failed = 0
 for (const [name, fn] of tests) {

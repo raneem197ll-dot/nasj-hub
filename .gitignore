@@ -1,1 +1,9 @@
-private/
+.DS_Store
+.env
+.env.*
+.dev.vars
+*.nasjbk
+*.sqlite*
+*.pem
+*.key
+.nasj-deploy.json

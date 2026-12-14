@@ -29,11 +29,11 @@ const audit = (db: D1Database, firm: string, actor: string, action: string, targ
   run(db, 'INSERT INTO company_audit(firm,actor,action,target,detail,stamp) VALUES(?,?,?,?,?,?)', firm, actor, action, target, detail, now())
 
 export async function status(env: Env, u: Who) {
-  const db = env.DB
+  const db = env.DB, open = await companiesOpen(db), firms = await firmsOf(db, u.id)
   const application = await one(db, 'SELECT id,state,note FROM company_applications WHERE user=? ORDER BY created DESC LIMIT 1', u.id)
   return {
-    visible: await visible(db, u), open: await companiesOpen(db), founder: u.founder,
-    firms: (await firmsOf(db, u.id)).map(f => ({ ...f, sandbox: f.firm.startsWith('trial-'), roleName: ROLES[f.role][0], perms: ROLES[f.role][1] })), application,
+    visible: u.founder || open || firms.length > 0, open, founder: u.founder,
+    firms: firms.map(f => ({ ...f, sandbox: f.firm.startsWith('trial-'), roleName: ROLES[f.role][0], perms: ROLES[f.role][1] })), application,
     ...(u.founder ? { pending: await all(db, "SELECT a.id,a.data,a.created,u.name,u.email FROM company_applications a JOIN users u ON u.id=a.user WHERE a.state='pending' ORDER BY a.created LIMIT 50") } : {}),
   }
 }

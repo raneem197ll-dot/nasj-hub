@@ -26,6 +26,6 @@ export function int(v: unknown, lo: number, hi: number, message = 'رقم خار
 }
 export const csvCell = (v: unknown) => {
   let s = String(v ?? '')
-  if (/^[=+\-@\t\r]/.test(s)) s = "'" + s
+  if (/^\s*[=+\-@\t\r\n＝＋－＠]/.test(s)) s = "'" + s
   return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s
 }

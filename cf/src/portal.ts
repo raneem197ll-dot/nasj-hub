@@ -108,8 +108,15 @@ function checkRights(v: unknown): string[] {
 }
 
 // ───── ملخص اللوحة ─────
-export async function summary(env: Env, u: Who) {
-  const day = today(), clubs = await allClubs(env, u), roles = await overview(env, u, clubs)
+// Share the permission graph only within this authenticated request.
+export async function dashboard(env: Env, u: Who) {
+  const clubs = await allClubs(env, u)
+  const data = await summary(env, u, clubs)
+  return { data, paths: await paths(env, u, clubs) }
+}
+
+export async function summary(env: Env, u: Who, shared?: Club[]) {
+  const day = today(), clubs = shared ?? await allClubs(env, u), roles = await overview(env, u, clubs)
   const tasks = (await all(env.DB, "SELECT r.id,r.c,c.name club,r.scope,r.title,r.state,r.body FROM records r JOIN clubs c ON c.id=r.c WHERE r.target=? AND r.kind='task' AND r.deleted=0 LIMIT 300", u.id))
     .map(({ body, ...r }) => { const b = JSON.parse(body), done = r.state === 'approved'; return { ...r, due: b.due ?? '', skill: b.skill ?? '', earned: done ? b.earned ?? 0 : 0, approved: done ? b.approvedAt ?? '' : '' } })
   const attendance = (await all(env.DB, "SELECT r.c,r.body FROM records r WHERE r.kind='meeting' AND r.deleted=0 AND EXISTS(SELECT 1 FROM json_each(r.body,'$.attendance') WHERE value=?) LIMIT 300", u.id))
@@ -139,8 +146,8 @@ export async function summary(env: Env, u: Who) {
 }
 
 // ───── مسارات القيادة: فرصة شاغرة، إثبات منصب، دعوة مباشرة ─────
-export async function paths(env: Env, u: Who) {
-  const clubs = await allClubs(env, u), by = new Map(clubs.map(c => [c.id, c])), day = today()
+export async function paths(env: Env, u: Who, shared?: Club[]) {
+  const clubs = shared ?? await allClubs(env, u), by = new Map(clubs.map(c => [c.id, c])), day = today()
   const openings = await all(env.DB, `SELECT o.*,(SELECT count(*) FROM leadership l WHERE l.c=o.c AND l.kind=o.kind AND l.scope=o.scope AND l.state='approve' AND l.reference LIKE 'فرصة '||o.id||'%') taken FROM openings o WHERE o.closed=0 ORDER BY o.deadline LIMIT 200`)
   const applied = await all(env.DB, "SELECT c,kind,scope FROM leadership WHERE user=? AND state='pending'", u.id)
   const invites = await all(env.DB, "SELECT l.id,l.c,l.kind,l.label,l.reference,l.created,a.name inviter FROM leadership l JOIN users a ON a.id=l.decider WHERE l.user=? AND l.state='invited'", u.id)
