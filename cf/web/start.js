@@ -107,8 +107,16 @@ export async function start(s) {
       const b = h('button', { type: 'button', className: 'nj-demo', textContent: 'تجريبي · خروج', onclick: () => location.assign('/?demo=0') })
       b.style.cssText = 'pointer-events:auto;cursor:pointer;min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid #f0dfae;background:#171013;color:#f0dfae;font:700 13px Almarai,system-ui'
       tag.replaceWith(b) }
-    new MutationObserver(leave).observe(document.body, { childList: true })
-    return leave()
+    // الرئيسية أولًا، ومنها زر واضح للوحة رواد الصناعة
+    const paint = () => {
+      leave()
+      const home = document.querySelector('.home-sections')
+      if (!home || home.querySelector(':scope>.nj-demo-bar')) return
+      home.append(h('aside', { className: 'nj-demo-bar' }, h('p', {}, h('b', { textContent: 'تجريبي' }), 'أنتم في النسخة التجريبية، وكل البيانات وهمية للتعرف على الموقع.'),
+        h('div', {}, h('button', { type: 'button', className: 'on', textContent: 'لوحة رواد الصناعة', onclick: () => location.assign(TOUR) }), h('button', { type: 'button', textContent: 'خروج من التجريبي', onclick: () => location.assign('/?demo=0') }))))
+    }
+    new MutationObserver(paint).observe(document.body, { childList: true, subtree: true })
+    return paint()
   }
   if (s.user) mine = await fetch('/api/nasj/me/summary', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null)
   let queued = false

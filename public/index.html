@@ -5998,7 +5998,7 @@ function portal({root,btn,e,offline=false}){
   <div class="gGoogle"><slot name="gsi"></slot></div><p class="error" role="alert"></p>
   <details class="gTeam"><summary>دخول الفريق التشغيلي (تجريبي)</summary><p>ببيانات وهمية للتعرف على الموقع، ولا يصل إلى أي بيانات حقيقية.</p><label>رمز الفريق<input dir="ltr" class="gTeamCode" autocomplete="off" autocapitalize="characters"></label><button type="button" class="primary gTeamGo">دخول</button><p class="gTeamErr" role="alert"></p></details>
   <details><summary>كيف الدخول لإدارة النادي؟</summary><p>بحساب طالب عادي، ثم من الأندية «طلب صلاحية قيادية». بعد الاعتماد تظهر الأدوار في «أعمالي».</p></details>`)
-  const team=root.querySelector('.gTeamCode'),enterTeam=()=>{if(team.value.trim().toUpperCase()==='NASJ-TEAM')return location.assign('/?demo=1&role=leader2&view=board');root.querySelector('.gTeamErr').textContent='الرمز غير صحيح.'}
+  const team=root.querySelector('.gTeamCode'),enterTeam=()=>{if(team.value.trim().toUpperCase()==='NASJ-TEAM')return location.assign('/?demo=1');root.querySelector('.gTeamErr').textContent='الرمز غير صحيح.'}
   root.querySelector('.gTeamGo').addEventListener('click',enterTeam);team.addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();enterTeam()}})
   root.querySelector('.gPick')?.addEventListener('change',ev=>{chosen=ev.target.value;root.querySelector('.gHint').textContent=types.find(t=>t[0]===chosen)[2]})
   if(!s.googleClientId)return fail('تسجيل الدخول لم يُفعَّل بعد على هذا الموقع.')
