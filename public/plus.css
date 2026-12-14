@@ -474,3 +474,21 @@ html body #root .app-v2 .wk-focus .wk-week>*{height:4px!important;min-height:0!i
 html body #root .app-v2 .wk-focus :is(.wk-note,.wk-week+*){font-size:.66rem!important;line-height:1.3!important}
 }
 html body #root .app-v2 .landing-intro:empty{display:none}
+
+/* قائمة الحساب كانت تنقص داخل الهيدر */
+html body #root#root .app-v2 header.site-header .header-inner:has(details.acct[open]):not(#_d){overflow:visible!important}
+/* هيدر الجوال: ثابت بلا رجّة، وأزرار بمقاس وترتيب واحد */
+@media (max-width:760px),(hover:none){
+html body #root#root .app-v2 header.site-header:not(#_d){transition:none!important;background-color:#171214!important;background-image:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,0))!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html body #root#root .app-v2 header.site-header :is(.brand-button,.top-nav,.top-actions>*):not(#_d){translate:none!important;filter:none!important}
+}
+@media (max-width:760px){
+html body #root#root .app-v2 header.site-header .top-actions:not(#_d){display:flex;align-items:center;gap:8px}
+html body #root#root .app-v2 header.site-header .top-actions>details.hx:not(#_d){order:1}
+html body #root#root .app-v2 header.site-header .top-actions>details.site-menu:not(#_d){order:2}
+html body #root#root .app-v2 header.site-header .top-actions>details.acct:not(#_d){order:3}
+html body #root#root .app-v2 header.site-header .top-actions>:is(.nj-out,.join-btn):not(#_d){order:4}
+html body #root#root#root .app-v2 header.site-header .top-actions>:is(details.hx,details.site-menu,details.acct):not(#_d):not(#_e):not(#_f){min-width:40px!important;width:40px!important;height:40px!important;flex:none;margin:0!important}
+html body #root#root .app-v2 header.site-header .top-actions>details>summary:not(#_d){box-sizing:border-box;width:40px!important;height:40px!important;min-height:40px!important;display:grid;place-items:center;padding:0!important}
+html body #root#root .app-v2 header.site-header .top-actions>:is(.nj-out,.join-btn):not(#_d){height:40px!important;min-height:40px!important;margin:0!important}
+}

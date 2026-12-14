@@ -629,11 +629,11 @@ function interactions(){
  const head=()=>document.querySelector('header.site-header')
  const depth=(x,y)=>{const el=head();if(!el||still)return;el.style.setProperty('--px',x.toFixed(3));el.style.setProperty('--py',y.toFixed(3))}
  let held=false
- const at=e=>{const el=e.target.closest?.('header.site-header');if(!el){if(held){held=false;rest()}return}held=true;const r=el.getBoundingClientRect();depth((e.clientX-r.left)/r.width-.5,(e.clientY-r.top)/r.height-.5)}
+ const at=e=>{if(phone.matches)return;const el=e.target.closest?.('header.site-header');if(!el){if(held){held=false;rest()}return}held=true;const r=el.getBoundingClientRect();depth((e.clientX-r.left)/r.width-.5,(e.clientY-r.top)/r.height-.5)}
  const phone=matchMedia('(max-width:760px),(hover:none)')
  // على الجوال ما فيه مؤشر: الضوء والطبقات تتحرك مع النزول، ومرة هادئة عند الفتح
- const rest=()=>{const p=phone.matches;depth(p?Math.sin(scrollY/170)*.5:0,p?Math.min(scrollY/400,1)*.45:0);head()?.toggleAttribute('data-deep',scrollY>8)}
- setTimeout(()=>{if(phone.matches&&!held&&scrollY<8){depth(-.5,.25);setTimeout(()=>{if(!held&&scrollY<8){depth(.5,0);setTimeout(()=>{if(!held)rest()},750)}},750)}},1600)
+ const rest=()=>{depth(0,0);head()?.toggleAttribute('data-deep',scrollY>8)}
+ 
  document.addEventListener('pointermove',at,{passive:true})
  document.addEventListener('pointerdown',at,{passive:true})
  document.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse'){held=false;rest()}},{passive:true})

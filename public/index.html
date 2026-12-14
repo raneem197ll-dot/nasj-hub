@@ -947,6 +947,23 @@ html body #root .app-v2 header.site-header .brand-button{translate:calc(var(--px
 html body #root .app-v2 header.site-header .top-nav{translate:calc(var(--px)*-3.5px) calc(var(--py)*-1.5px);box-shadow:inset 0 2px 5px rgba(0,0,0,.55),inset 0 -1px 0 rgba(255,255,255,.07),calc(var(--px)*-10px) 8px 16px -10px rgba(0,0,0,.8)!important}
 html body #root .app-v2 header.site-header .top-actions>:not(.site-menu){translate:calc(var(--px)*-2px) calc(var(--py)*-1px)}
 @media(prefers-reduced-motion:reduce){html body #root .app-v2 header.site-header :is(.brand-button,.top-nav,.top-actions>*){translate:none}}
+/* قائمة الحساب كانت تنقص داخل الهيدر */
+html body #root#root .app-v2 header.site-header .header-inner:has(details.acct[open]):not(#_d){overflow:visible!important}
+/* هيدر الجوال: ثابت بلا رجّة، وأزرار بمقاس وترتيب واحد */
+@media (max-width:760px),(hover:none){
+html body #root#root .app-v2 header.site-header:not(#_d){transition:none!important;background-color:#171214!important;background-image:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,0))!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html body #root#root .app-v2 header.site-header :is(.brand-button,.top-nav,.top-actions>*):not(#_d){translate:none!important;filter:none!important}
+}
+@media (max-width:760px){
+html body #root#root .app-v2 header.site-header .top-actions:not(#_d){display:flex;align-items:center;gap:8px}
+html body #root#root .app-v2 header.site-header .top-actions>details.hx:not(#_d){order:1}
+html body #root#root .app-v2 header.site-header .top-actions>details.site-menu:not(#_d){order:2}
+html body #root#root .app-v2 header.site-header .top-actions>details.acct:not(#_d){order:3}
+html body #root#root .app-v2 header.site-header .top-actions>:is(.nj-out,.join-btn):not(#_d){order:4}
+html body #root#root#root .app-v2 header.site-header .top-actions>:is(details.hx,details.site-menu,details.acct):not(#_d):not(#_e):not(#_f){min-width:40px!important;width:40px!important;height:40px!important;flex:none;margin:0!important}
+html body #root#root .app-v2 header.site-header .top-actions>details>summary:not(#_d){box-sizing:border-box;width:40px!important;height:40px!important;min-height:40px!important;display:grid;place-items:center;padding:0!important}
+html body #root#root .app-v2 header.site-header .top-actions>:is(.nj-out,.join-btn):not(#_d){height:40px!important;min-height:40px!important;margin:0!important}
+}
 
 /* تبويب الهاكاثونات وصندوقه */
 html body #root .app-v2 .arena .ar-tabs{flex-wrap:wrap;justify-content:center}
@@ -7033,11 +7050,11 @@ function interactions(){
  const head=()=>document.querySelector('header.site-header')
  const depth=(x,y)=>{const el=head();if(!el||still)return;el.style.setProperty('--px',x.toFixed(3));el.style.setProperty('--py',y.toFixed(3))}
  let held=false
- const at=e=>{const el=e.target.closest?.('header.site-header');if(!el){if(held){held=false;rest()}return}held=true;const r=el.getBoundingClientRect();depth((e.clientX-r.left)/r.width-.5,(e.clientY-r.top)/r.height-.5)}
+ const at=e=>{if(phone.matches)return;const el=e.target.closest?.('header.site-header');if(!el){if(held){held=false;rest()}return}held=true;const r=el.getBoundingClientRect();depth((e.clientX-r.left)/r.width-.5,(e.clientY-r.top)/r.height-.5)}
  const phone=matchMedia('(max-width:760px),(hover:none)')
  // على الجوال ما فيه مؤشر: الضوء والطبقات تتحرك مع النزول، ومرة هادئة عند الفتح
- const rest=()=>{const p=phone.matches;depth(p?Math.sin(scrollY/170)*.5:0,p?Math.min(scrollY/400,1)*.45:0);head()?.toggleAttribute('data-deep',scrollY>8)}
- setTimeout(()=>{if(phone.matches&&!held&&scrollY<8){depth(-.5,.25);setTimeout(()=>{if(!held&&scrollY<8){depth(.5,0);setTimeout(()=>{if(!held)rest()},750)}},750)}},1600)
+ const rest=()=>{depth(0,0);head()?.toggleAttribute('data-deep',scrollY>8)}
+ 
  document.addEventListener('pointermove',at,{passive:true})
  document.addEventListener('pointerdown',at,{passive:true})
  document.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse'){held=false;rest()}},{passive:true})
