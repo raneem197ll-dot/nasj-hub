@@ -55,7 +55,7 @@ def home(s):
     z = text(z, ' وتحديات ', ' وأنشطة ')
     k = esc('تبني مهاراتك') if esc('تبني مهاراتك') in z else 'تبني مهاراتك'
     z = once(z, '["' + k + ' "', '["' + k.replace(esc('تبني'), esc('تصقل')).replace('تبني', 'تصقل') + ' "')
-    z = once(z, f'className:"landing-intro rise-in",style:{{"--d":1}},children:', f'className:"landing-intro rise-in",style:{{"--d":1}},children:{PUB}?"في نَسْج نحفظ لك كل مشاريعك في مكان واحد، ونعرض لك كل الفرص المتاحة.":')
+    z = once(z, f'className:"landing-intro rise-in",style:{{"--d":1}},children:', f'className:"landing-intro rise-in",style:{{"--d":1}},children:{PUB}?null:')
     z = swap(z, '(0,Ne.jsxs)("button",{type:"button",onClick:()=>n(""),children:[(0,Ne.jsx)("i"', 'null')
     z = once(z, 'children:r?(0,Ne.jsxs)("a",{className:"hero-cta"', HERO + '(0,Ne.jsxs)("a",{className:"hero-cta"')
     z = once(z, 'VH.filter(c=>', f'VH.filter(c=>!({PUB}&&c.page==="challenges")&&')
@@ -196,5 +196,26 @@ def v20(s):
     return s
 
 
+THREADS = r'''function Pk(){let t=(0,T0.useRef)(null);return(0,T0.useEffect)(()=>{let e=t.current,a=e&&e.getContext("2d");if(!e||!a)return;let n=0,i=-1,last=0,r=matchMedia("(prefers-reduced-motion: reduce)");function o(now){n=0;let still=r.matches;if(!still&&now&&now-last<32){n=requestAnimationFrame(o);return}last=now||0;let d=e.clientWidth,c=e.clientHeight;if(!d||!c)return;let p=Math.min(devicePixelRatio,2);(e.width!==Math.round(d*p)||e.height!==Math.round(c*p))&&(e.width=Math.round(d*p),e.height=Math.round(c*p));a.setTransform(p,0,0,p,0,0);a.clearRect(0,0,d,c);let f=scrollY,h=Math.max(1,document.documentElement.scrollHeight-innerHeight),g=still?0:Math.min(1,f/h),sec=still?0:(now||0)/1000;i=i<0?g:i+(g-i)*.07;let v=c*(.28+.5*i),X=(u,m)=>{let b=u+f,x=WH((v-u)/(c*.5)),k=1-x*.86,w=Math.sin(b*.008+m*.9+sec*.55)*.55+Math.sin(b*.0029+m*1.7-sec*.3)*.45,C=Math.sin(b*.03+m*1.05-sec*.8)*x*d*.08;return d*.5+w*d*.36*k+C};jH.forEach((y,m)=>{a.beginPath();for(let u=-6;u<=c+6;u+=4)u===-6?a.moveTo(X(u,m),u):a.lineTo(X(u,m),u);a.strokeStyle=y,a.globalAlpha=.55,a.lineWidth=.8,a.stroke(),a.globalAlpha=.07,a.lineWidth=2,a.stroke();if(!still){let q=(sec*(34+m*4)+m*173)%(c+120)-60,G=a.createLinearGradient(0,q-44,0,q+44);G.addColorStop(0,"transparent"),G.addColorStop(.5,y),G.addColorStop(1,"transparent");a.beginPath();for(let u=q-44;u<=q+44;u+=4)u===q-44?a.moveTo(X(u,m),u):a.lineTo(X(u,m),u);a.strokeStyle=G,a.globalAlpha=1,a.lineWidth=1.5,a.stroke()}});a.globalAlpha=1;still||(n=requestAnimationFrame(o))}let s=()=>{n||(n=requestAnimationFrame(o))};addEventListener("scroll",s,{passive:!0}),addEventListener("resize",s);let l=new ResizeObserver(s);return l.observe(document.documentElement),r.addEventListener("change",s),s(),()=>{cancelAnimationFrame(n),removeEventListener("scroll",s),removeEventListener("resize",s),l.disconnect(),r.removeEventListener("change",s)}},[]),(0,$A.jsx)("canvas",{ref:t,className:"weave-trail","aria-hidden":"true"})}'''
+
+
+def threads(s):
+    """خيوط الجانب: أنحف، وتتحرك بهدوء مع ومضة تنساب على كل خيط. تقف مع «تقليل الحركة»."""
+    a = s.index('function Pk(){'); b = s.index('className:"weave-trail","aria-hidden":"true"})}', a)
+    b += len('className:"weave-trail","aria-hidden":"true"})}')
+    return once(s, s[a:b], THREADS)
+
+
+def manager(s):
+    """حساب «مسؤول الشركة»: يرى الشركة كلها وفريقها، لا تحديات مقيّم واحد."""
+    # صفحة الحسابات داخل نطاق أنماط معزول، فتنسيق البطاقة مكتوب عليها مباشرة
+    s = once(s, 'className:"accounts",children:Hr.map((n,i)=>{',
+        'className:"accounts",children:[{mgr:1},...Hr].map((n,i)=>{if(n.mgr)return(0,be.jsxs)("button",{type:"button",className:"nj-mgr-card",onClick:()=>e("mgr"),style:{gridColumn:"1 / -1",display:"flex",flexWrap:"wrap",alignItems:"center",justifyContent:"space-between",gap:"12px",width:"100%",padding:"18px 22px",borderRadius:"20px",background:"#261b20",border:"1px solid #f7e8b2",color:"#f6f0f2",textAlign:"start",font:"inherit",cursor:"pointer",boxShadow:"0 18px 40px rgba(0,0,0,.35)"},children:[(0,be.jsxs)("span",{style:{display:"grid",gap:"4px"},children:[(0,be.jsx)("b",{style:{fontSize:"1.25rem"},children:"' + esc('مسؤول الشركة') + '"}),(0,be.jsx)("span",{style:{fontSize:".88rem",opacity:.75},children:"' + esc('الشركة كلها: الفريق والدعوات والتحديات') + '"})]}),(0,be.jsx)("span",{style:{background:"#f7e8b2",color:"#120d10",borderRadius:"12px",padding:"10px 26px",fontWeight:700},children:"' + esc('دخول') + '"})]},"mgr");')
+    s = once(s, 'let O=Hr.find(we=>we.id===U);if(t==="company"&&!O&&i!=="home")',
+        'if(t==="company"&&U==="mgr"&&i!=="home")return(0,z.jsx)("div",{className:"nj-mgr",ref:we=>{we&&window.nasjManager&&window.nasjManager(we,{records:l,team:Hr,enter:qt=>ee(qt)})}},"mgr");let O=Hr.find(we=>we.id===U);if(t==="company"&&!O&&i!=="home")')
+    s = once(s, 'window.nasjAs=(r,v)=>Pi(r,Tt.current,v);', 'window.nasjAs=(r,v)=>Pi(r,Tt.current,v);window.nasjMgr=()=>{ee("mgr");Pi("company",!1,"work")};')
+    # اختيار الشركة من القائمة يفتح مساحتها مباشرة بدل البقاء في الرئيسية
+    return once(s, 'Rp(O.target.value)&&_n(O.target.value)', 'Rp(O.target.value)&&(O.target.value==="company"?Pi("company",!1,"work"):_n(O.target.value))')
+
 def apply(s):
-    return v22(v20(dash(extras(marks(clubs(nav(footer(home(theme(s))))))))))
+    return manager(threads(v22(v20(dash(extras(marks(clubs(nav(footer(home(theme(s))))))))))))

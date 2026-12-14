@@ -36,3 +36,5 @@
 #ops .leadBox small{display:block;color:#695b65}#ops .gCode{display:block;overflow-wrap:anywhere;background:#f4efe8;padding:14px;text-align:center;font:17px monospace;margin:16px auto}
 #ops .offline{padding:12px;background:#fcf2df;border-radius:10px}
 @media(max-width:820px){#ops .gate{display:block;padding:0}#ops .entrance{padding:16px 22px;min-height:100dvh}#ops .fabric{display:none}#ops .gInner{padding:16px 0}#ops .gate h2{font-size:25px}#ops .gTabs{margin:15px 0 8px}#ops .gTop{border-bottom:1px solid #efe5db;padding-bottom:9px}}
+
+#ops .gGoogle{min-height:44px;display:flex;justify-content:center;margin:22px 0 6px}#ops .gMail{display:block;unicode-bidi:isolate}

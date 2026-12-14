@@ -2,6 +2,8 @@
 import { Env, Fail, all, digest, list, need, now, one, run, txt, uid } from './http'
 import type { Who } from './session'
 
+import { releaseAndMove, trial } from './challenges'
+
 export const ROLES: Record<string, [string, string[]]> = {
   admin: ['مدير الشركة', ['team', 'create', 'assign', 'review', 'approve', 'analytics', 'partners', 'reports']],
   manager: ['مدير تحديات', ['create', 'assign', 'review', 'analytics', 'partners', 'reports']],
@@ -12,7 +14,7 @@ export const ROLES: Record<string, [string, string[]]> = {
 export const FREE_MAIL = new Set(['gmail.com', 'hotmail.com', 'outlook.com', 'yahoo.com', 'icloud.com', 'live.com', 'proton.me', 'protonmail.com'])
 
 export const companiesOpen = async (db: D1Database) =>
-  (await one(db, "SELECT value FROM platform_settings WHERE key='companies_open'"))?.value === '1'
+  (await one(db, "SELECT value FROM platform_settings WHERE key='companies_open'"))?.value !== '0'  // ظاهرة من أول دخول، وللمنشئ إغلاقها
 
 export async function firmsOf(db: D1Database, user: string) {
   return all<{ firm: string; name: string; role: string }>(db,
@@ -31,8 +33,19 @@ export async function status(env: Env, u: Who) {
   const application = await one(db, 'SELECT id,state,note FROM company_applications WHERE user=? ORDER BY created DESC LIMIT 1', u.id)
   return {
     visible: await visible(db, u), open: await companiesOpen(db), founder: u.founder,
-    firms: (await firmsOf(db, u.id)).map(f => ({ ...f, roleName: ROLES[f.role][0], perms: ROLES[f.role][1] })), application,
+    firms: (await firmsOf(db, u.id)).map(f => ({ ...f, sandbox: f.firm.startsWith('trial-'), roleName: ROLES[f.role][0], perms: ROLES[f.role][1] })), application,
     ...(u.founder ? { pending: await all(db, "SELECT a.id,a.data,a.created,u.name,u.email FROM company_applications a JOIN users u ON u.id=a.user WHERE a.state='pending' ORDER BY a.created LIMIT 50") } : {}),
+  }
+}
+
+export async function admin(env: Env, u: Who) {
+  need(u.founder, 'غير متاح', 404)
+  const db = env.DB
+  return {
+    open: await companiesOpen(db), sandbox: !!(await one(db, 'SELECT user FROM firms WHERE user=?', 'trial-' + u.id)),
+    applications: (await all(db, "SELECT a.id,a.data,a.state,a.note,a.created,u.name,u.email FROM company_applications a JOIN users u ON u.id=a.user ORDER BY (a.state='pending') DESC,a.created DESC LIMIT 100"))
+      .map(a => ({ ...a, data: JSON.parse(a.data || '{}') })),
+    firms: await all(db, 'SELECT f.user id,f.name,c.domain,(SELECT count(*) FROM challenges t WHERE t.issuer=f.user) challenges FROM firms f LEFT JOIN companies c ON c.firm=f.user WHERE COALESCE(c.sandbox,0)=0 ORDER BY f.name'),
   }
 }
 
@@ -58,10 +71,11 @@ export async function action(env: Env, u: Who, d: any) {
   }
   if (d.action === 'decide') { need(u.founder, 'غير متاح', 404); return decide(db, u, d) }
   if (d.action === 'accept') return accept(db, u, d.code)
+  if (d.action === 'sandbox') return trial(env, u, d.reset === true)
   need(await visible(db, u), 'غير متاح', 404)
   if (d.action === 'apply') return apply(db, u, d)
   if (d.action === 'invite') return invite(env, u, d)
-  if (d.action === 'member') return member(db, u, d)
+  if (d.action === 'member') return member(env, u, d)
   throw new Fail(422, 'إجراء غير معروف')
 }
 
@@ -141,7 +155,8 @@ async function accept(db: D1Database, u: Who, code: unknown) {
   return { firm: r!.firm }
 }
 
-async function member(db: D1Database, u: Who, d: any) {
+async function member(env: Env, u: Who, d: any) {
+  const db = env.DB
   const firm = await teamLead(db, u, d.firm), target = txt(d.user)
   need(target !== firm && target !== u.id, 'لا يمكن تعديل مالك الحساب أو نفسك', 409)
   need(await one(db, 'SELECT user FROM company_members WHERE firm=? AND user=?', firm, target), 'العضو غير موجود', 404)
@@ -149,5 +164,5 @@ async function member(db: D1Database, u: Who, d: any) {
   await run(db, 'UPDATE company_members SET role=?,specialties=?,capacity=?,active=? WHERE firm=? AND user=?',
     r, JSON.stringify(list(d.specialties, 8)), capacity(d.capacity), d.active === false ? 0 : 1, firm, target)
   await audit(db, firm, u.id, 'تعديل عضو', target, r + (d.active === false ? ' موقوف' : ''))
-  return { ok: true }
+  return { ok: true, ...await releaseAndMove(env, firm, target, d.active !== false, r, d.redistribute === true) }
 }

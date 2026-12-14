@@ -1,0 +1,25 @@
+# يشغّل الاختبارات فقط. لا ينشر شيئًا.
+name: اختبارات نسخة Cloudflare
+on:
+  push:
+    branches: [cloudflare-migration]
+  pull_request:
+    paths: ['cf/**', 'public/**']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: cf
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: cf/package-lock.json }
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build
+      - run: npm test
+      - run: npm run test:persistence
+      - run: npm run test:backup

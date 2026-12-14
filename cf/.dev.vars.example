@@ -1,0 +1,5 @@
+# انسخوه إلى ‎.dev.vars للتطوير المحلي فقط (لا يُرفع إلى GitHub).
+NASJ_URL=http://127.0.0.1:8787
+GOOGLE_CLIENT_ID=
+# معرّفات حسابات المؤسسة مفصولة بفواصل (اختياري؛ الأفضل دعوة المؤسسة - DEPLOYMENT.md)
+NASJ_FOUNDER_IDS=

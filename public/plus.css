@@ -9,7 +9,7 @@ html body #root .app-v2 header.site-header .header-inner{display:grid!important;
 html body #root .app-v2 header.site-header .brand-button{grid-area:brand!important;justify-self:start!important;transform-style:preserve-3d;transform:rotateY(var(--hx,0deg)) rotateX(var(--hy,0deg));transition:transform .25s}
 html body #root .app-v2 header.site-header .top-nav{grid-area:nav!important;justify-self:center!important;background:linear-gradient(180deg,#2a1e24,#1a1216)!important;box-shadow:0 10px 22px -12px #000,0 1px 0 rgba(255,255,255,.09) inset!important;transform:rotateX(var(--hy,0deg)) rotateY(var(--hx,0deg));transition:transform .25s}
 html body #root .app-v2 header.site-header .top-actions{grid-area:actions!important;justify-self:end!important}
-html body #root .app-v2 header.site-header .top-actions>:is(button,.role-picker){box-shadow:0 8px 16px -12px #000,0 1px 0 rgba(255,255,255,.08) inset;transition:transform .2s,box-shadow .2s}
+html body #root .app-v2 header.site-header :is(.icon-button,.hub-more,.join-btn,.role-picker){box-shadow:0 8px 16px -12px #000,0 1px 0 rgba(255,255,255,.08) inset;transition:transform .2s,box-shadow .2s}
 html body #root .app-v2 header.site-header .top-actions>button:hover{transform:translateY(-2px)}
 html body #root .app-v2 header .nj-word{display:flex!important}
 
@@ -145,7 +145,8 @@ html body #root .app-v2 span.thread{display:none!important}
 #nj-weave{display:none!important}
 html,html body{background-color:#120d10!important}
 html body #root,html body #root .app-v2{position:relative;z-index:1;background:transparent!important}
-html body #root .app-v2 header .sound-toggle{display:none!important}
+@media(min-width:761px){html body #root .nj-sound{display:none!important}}
+html body #root .site-menu .nj-sound{min-height:44px;width:100%;text-align:start;font-weight:700}
 .nj-scene{display:block}
 .nj-scene.back{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;pointer-events:none;opacity:.75}
 html.nj-backed .main-content{position:relative}
@@ -315,3 +316,161 @@ html.nj-live .lead-gate{display:none!important}
 html body .solve-showcase .solve-steps h3{font-family:Almarai,sans-serif!important;font-weight:700;font-size:.95rem!important;letter-spacing:0;line-height:1.5}
 /* خيوط نَسْج تبدأ تحت الهيدر، وفي الرئيسية من عند المثال التوضيحي */
 canvas.weave-trail{clip-path:inset(var(--weave-cut,100px) 0 0 0)}
+/* ضغط هادئ: بلا قلبة مسطحة، ولا أيقونة تعلق مرفوعة بعد اللمس */
+@keyframes njSoft{from{opacity:0;translate:0 12px}}
+.nj-slide,.nj-logincard{animation:njSoft .35s ease-out}
+html{-webkit-tap-highlight-color:transparent}
+html body #root .app-v2 .club-card:is(:hover,:focus-visible) img.nasj-club-logo{transform:scale(1.06)}
+html body #root .nj-cal-grid button:hover{transform:translateY(-2px)}
+html body #root .app-v2 button:active{scale:.96}
+@media(hover:none){
+ html body #root .app-v2 header.site-header :is(button,button.open-dashboard,.top-actions>button):hover{transform:none!important}
+ html body #root .app-v2 header.site-header .top-actions>button.icon-button:is(:hover,:focus):not(:focus-visible){border-color:var(--line)!important;background:transparent!important;outline:0!important;box-shadow:0 8px 16px -12px #000!important;color:inherit!important}
+ html body #root .app-v2 .club-grid>*:hover{transform:none!important}
+ html body #root .app-v2 .club-card:hover img.nasj-club-logo,html body #root .nj-cal-grid button:hover{transform:none!important}
+ html body #root .nj-tiles button:hover{translate:none}
+}
+@media(prefers-reduced-motion:reduce){.nj-slide,.nj-logincard{animation:none}}
+/* ملف النادي */
+.nasj-club-info .ci-vm{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.nasj-club-info .ci-vm section{padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.025)}
+.nasj-club-info .ci-vm h4{margin:0 0 6px;font-size:13px;color:#f7e8b2;font-weight:700}
+.nasj-club-info .ci-vm p{margin:0;font-size:14px;line-height:1.8;color:inherit}
+html body .nasj-club-info h3{margin:22px 0 10px;font-size:17px;color:inherit}
+.nasj-club-info ol.ci-line{list-style:none;margin:0;padding:0 18px 0 0;padding-inline:18px 0;border-inline-start:2px solid var(--line)}
+.nasj-club-info .ci-line li{position:relative;margin:0;padding:0 0 14px}
+.nasj-club-info .ci-line li::before{content:'';position:absolute;inset-inline-start:-24px;top:7px;width:10px;height:10px;border-radius:50%;background:#f7e8b2;box-shadow:0 0 0 4px #1c1418}
+.nasj-club-info .ci-line summary{cursor:pointer;font-weight:700;font-size:14px;min-height:28px}
+.nasj-club-info .ci-line details p{margin:4px 0 0;font-size:13px;line-height:1.7;opacity:.75}
+.nasj-club-info .ci-line div{font-weight:700;font-size:14px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.nasj-club-info .ci-line small{font-weight:400;opacity:.65}
+.nasj-club-info .ci-more>summary{cursor:pointer;font-size:13px;color:#4fd8cb;min-height:44px;display:flex;align-items:center}
+.nasj-club-info .ci-org{display:grid;justify-items:center}
+.nasj-club-info .ci-node{display:grid;gap:2px;justify-items:center;text-align:center;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.03);min-width:0}
+.nasj-club-info .ci-node b{font-size:13px}.nasj-club-info .ci-node small{font-size:11px;opacity:.7;line-height:1.5}
+.nasj-club-info .ci-node.top{border-color:#f7e8b2;min-width:180px}
+.nasj-club-info .ci-row{position:relative;display:flex;justify-content:center;gap:8px;width:100%;padding-top:30px}
+.nasj-club-info .ci-row::before{content:'';position:absolute;top:0;inset-inline-start:50%;height:16px;border-inline-start:2px solid var(--line)}
+.nasj-club-info .ci-row .ci-node{position:relative;flex:1 1 0;max-width:220px}
+.nasj-club-info .ci-row .ci-node::before{content:'';position:absolute;bottom:100%;left:50%;height:15px;border-left:2px solid var(--line)}
+.nasj-club-info .ci-row .ci-node::after{content:'';position:absolute;bottom:calc(100% + 14px);left:-5px;right:-5px;border-top:2px solid var(--line)}
+.nasj-club-info .ci-row .ci-node:first-child::after{right:50%}
+.nasj-club-info .ci-row .ci-node:last-child::after{left:50%}
+.nasj-club-info .ci-row .ci-node:only-child::after{display:none}
+dialog .club-detail-banner>span{display:none}
+html body .nasj-club-info :is(.ci-line details,.ci-line summary){border:0!important;background:transparent!important;border-radius:0;padding:0!important;box-shadow:none}
+html body .nasj-club-info .ci-line summary{padding:2px 0!important}
+html body .nasj-club-info .ci-more>summary{border:0!important;background:transparent!important;padding:0!important}
+html body dialog .club-detail-banner{min-height:0!important;height:auto!important;padding:4px!important;background:transparent!important}
+html body dialog .club-detail-banner img.nasj-club-logo{width:96px!important;height:96px!important}
+html body #root .app-v2 .nasj-club-info.nasj-club-info .ci-line :is(li,details,summary),html body .nasj-club-info.nasj-club-info .ci-line :is(li,details,summary){border:0!important;background:transparent!important;box-shadow:none!important;border-radius:0!important;min-height:0!important}
+html body .nasj-club-info.nasj-club-info .ci-line li{padding:0 0 12px!important}
+html body .nasj-club-info.nasj-club-info .ci-line summary{padding:2px 0!important}
+html body .gate form .gCompany{display:none}
+html body .gate form:has(input[name=kind][value=company]:checked) .gCompany{display:grid;gap:10px}
+.nj-login input[aria-invalid=true]{border-color:#ff7d6b!important}
+/* الهيدر ثابت: لا يميل مع المؤشر. العمق في الأزرار نفسها، وتنضغط للأسفل */
+html body #root .app-v2 header.site-header :is(.brand-button,.top-nav){transform:none!important}
+html body #root .app-v2 header.site-header :is(.icon-button,.hub-more,.join-btn,.role-picker),html body #root .app-v2 header.site-header button.open-dashboard{box-shadow:0 4px 0 #07050a,0 10px 16px -8px #000,inset 0 1px 0 rgba(255,255,255,.12)!important;translate:0 -2px;transition:translate .12s,box-shadow .12s,filter .2s!important;transform:none!important;scale:1!important}
+html body #root .app-v2 header.site-header .top-nav{box-shadow:0 4px 0 #07050a,0 10px 16px -8px #000,inset 0 1px 0 rgba(255,255,255,.1)!important}
+html body #root .app-v2 header.site-header :is(.icon-button,.hub-more,.join-btn,.role-picker):hover,html body #root .app-v2 header.site-header button.open-dashboard:hover{transform:none!important;filter:brightness(1.12)}
+html body #root .app-v2 header.site-header :is(.icon-button,.hub-more,.join-btn,.role-picker):active,html body #root .app-v2 header.site-header button.open-dashboard:active{translate:0 2px;scale:1!important;box-shadow:0 0 0 #07050a,0 3px 8px -5px #000,inset 0 2px 6px rgba(0,0,0,.45)!important}
+html body #root .app-v2 header.site-header .top-nav button:active{translate:0 2px;scale:1}
+
+/* تجمّع الأندية على الجوال: عمودان متساويان، والخامس في النص */
+@media(max-width:760px){
+html body #root .app-v2 .clubs-showcase .club-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:1fr;gap:10px!important}
+html body #root .app-v2 .clubs-showcase .club-grid .club-card{width:100%!important;max-width:none!important;min-width:0;height:100%;margin:0!important;flex:none}
+html body #root .app-v2 .clubs-showcase .club-grid .club-card:last-child:nth-child(odd){grid-column:1/-1;justify-self:center;width:calc(50% - 5px)!important}
+}
+
+/* هاكاثون «قادم قريبًا» */
+html body #root .nj-hack{display:grid;justify-items:center;gap:6px;text-align:center;box-sizing:border-box;width:100%;max-width:980px;margin:22px auto;padding:22px 16px;border-radius:24px;border:1px dashed rgba(247,232,178,.55);background:radial-gradient(120% 140% at 50% 0,rgba(98,62,148,.35),transparent 70%),#1b1418}
+html body #root .nj-hack h3{margin:0;font-size:1.3rem;color:#fff}
+html body #root .nj-hack p{margin:0;color:var(--ink-soft,#cfc3cc);font-size:.9rem}
+html body #root .nj-hack-tag{padding:4px 14px;border-radius:99px;background:#f7e8b2;color:#1d1306;font-weight:700;font-size:.8rem}
+
+/* ساحة الأندية: العدّاد في النص، وبطاقات متساوية على الجوال */
+html body #root .app-v2 .arena .ar-hero .ar-counters.ar-counters{display:flex!important;justify-content:center;flex-wrap:wrap;gap:8px;margin-inline:auto}
+@media(max-width:760px){
+html body #root .app-v2 .arena:not(.nj-com-on) .ar-grid.ar-grid:has(.nj-bulb){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:1fr;gap:10px!important}
+html body #root .app-v2 .arena .ar-grid>.ar-card{width:100%!important;min-width:0;height:100%;margin:0!important}
+html body #root .app-v2 .arena .ar-grid>.ar-card:last-child:nth-child(odd){grid-column:1/-1;justify-self:center;width:calc(50% - 5px)!important}
+html body #root .app-v2 .arena .ar-card.nj-lamped :is(.ar-desc,.ar-tags){display:none}
+}
+html body #root .app-v2 .arena .ar-hero .ar-counters.ar-counters>*{min-width:96px;text-align:center;justify-items:center}
+
+/* الجوال: المحتوى مصغّر بنسبة 0.86، فنعوّض حتى يبقى الخط مقروءًا والزر يُضغط بالإصبع */
+@media(max-width:760px){
+html body #root .context-strip :is(span,strong,small),html body #root .main-content .day-agenda small,html body #root .main-content .nj-addcal{font-size:13px!important}
+html body #root :is(.mobile-nav,.bottom-nav,nav) :is(span,strong,small){font-size:11.5px!important}
+html body #root .main-content :is(button.button,button.nj-btn,button.btn,button.text-button,button.wk-open,summary):not(#z),
+html body #root .main-content :is(.segments,.nj-seg,.home-shortcuts)>button:not(#z){min-height:46px!important}
+}
+/* أسماء الأيام بخط مقروء: الكوفي يتشابك في الأحجام الصغيرة */
+html body #root .app-v2 .day-agenda li header h3{font-family:Almarai,sans-serif!important}
+html body .gate form:has(input[name=kind][value=company]:checked) .gStudent{display:none!important}
+
+/* قائمة «⋯» على الجوال كانت تُقص داخل الهيدر فلا تظهر */
+@media(max-width:760px){html body #root .app-v2 header.site-header .header-inner:has(.site-menu[open]){overflow:visible!important}}
+/* بطاقات الفعاليات: عمود واحد بتفاصيلها كاملة */
+/* كلها بالحجم المضغوط: اثنتان في الصف، وبلا فراغ */
+@media(max-width:760px){
+html body #root .app-v2 .arena .ar-grid:not(:has(.nj-bulb)){display:flex!important;flex-wrap:wrap;justify-content:center;align-items:stretch;gap:10px!important}
+html body #root .app-v2 .arena .ar-grid>.ar-card:not(.nj-lamped){flex:0 0 calc(50% - 5px)!important;width:calc(50% - 5px)!important;max-width:calc(50% - 5px)!important;min-width:0!important;min-height:0!important;height:auto!important;box-sizing:border-box;padding:10px 8px!important;display:flex;flex-direction:column;justify-content:flex-start;gap:6px}
+html body #root .app-v2 .arena .ar-grid>.ar-card:not(.nj-lamped) .ar-foot{flex-wrap:wrap;justify-content:center;gap:4px 8px;margin-top:auto}
+}
+/* بطاقات الفعاليات (ليست بطاقات أندية): تبقى الفئة والتاريخ ظاهرين */
+html body #root .app-v2 .arena .ar-card:not(.nj-lamped) .ar-foot>span:not([class]){display:inline!important;font-size:12px}
+html body #root .app-v2 .arena .ar-card:not(.nj-lamped) .ar-card-top>.ar-type{display:inline-block!important}
+html body #root .app-v2 .arena .ar-card:not(.nj-lamped) .ar-card-top{height:auto!important;min-height:0;display:flex!important;justify-content:center}
+
+/* ── عمق الهيدر: نفس الهيدر، طبقات بأعماق مختلفة وضوء واحد يتبعها ── */
+@property --px{syntax:'<number>';inherits:true;initial-value:0}
+@property --py{syntax:'<number>';inherits:true;initial-value:0}
+html body #root#root .app-v2 header.site-header:not(#_d){transition:--px .7s cubic-bezier(.2,.8,.2,1),--py .7s cubic-bezier(.2,.8,.2,1),box-shadow .4s ease;
+ background-image:radial-gradient(240px 110px at calc(50% + var(--px)*90%) calc(var(--py)*40px),rgba(247,232,178,.16),transparent 72%),linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,0) 55%,rgba(0,0,0,.22))!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.07),inset 0 -1px 0 rgba(255,255,255,.05),0 6px 14px -10px rgba(0,0,0,.6)!important}
+html body #root#root .app-v2 header.site-header[data-deep]:not(#_d){box-shadow:inset 0 1px 0 rgba(255,255,255,.07),inset 0 -1px 0 rgba(255,255,255,.07),0 16px 30px -14px rgba(0,0,0,.85),0 3px 8px -3px rgba(0,0,0,.6)!important}
+html body #root .app-v2 header.site-header .brand-button{translate:calc(var(--px)*-7px) calc(var(--py)*-3px);filter:drop-shadow(calc(var(--px)*-8px) calc(5px - var(--py)*3px) 5px rgba(0,0,0,.6))}
+html body #root .app-v2 header.site-header .top-nav{translate:calc(var(--px)*-3.5px) calc(var(--py)*-1.5px);box-shadow:inset 0 2px 5px rgba(0,0,0,.55),inset 0 -1px 0 rgba(255,255,255,.07),calc(var(--px)*-10px) 8px 16px -10px rgba(0,0,0,.8)!important}
+html body #root .app-v2 header.site-header .top-actions>:not(.site-menu){translate:calc(var(--px)*-2px) calc(var(--py)*-1px)}
+@media(prefers-reduced-motion:reduce){html body #root .app-v2 header.site-header :is(.brand-button,.top-nav,.top-actions>*){translate:none}}
+
+/* تبويب الهاكاثونات وصندوقه */
+html body #root .app-v2 .arena .ar-tabs{flex-wrap:wrap;justify-content:center}
+html body #root .app-v2 .arena .ar-tabs [data-nj-hack] small{margin-inline-start:6px;font-size:10px;padding:1px 7px;border-radius:99px;background:#f7e8b2;color:#1d1306}
+html body #root .app-v2 .arena.nj-hack-on>:not(.ar-hero):not(.ar-tabs):not([data-nj-key=hack]):not(:has(.ar-tabs)),html body #root .app-v2 .arena.nj-hack-on :is(.ar-grid,.ar-filters,.ar-segments){display:none!important}
+html body #root .app-v2 .nj-hack-acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+html body #root .app-v2 .nj-hack-acts .nj-btn{min-height:46px}
+html body #root .app-v2 .nj-hack-tips{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:6px;text-align:start}
+html body #root .app-v2 .nj-hack-tips li{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.04);font-size:12px}
+html body #root .app-v2 .nj-hack-tips li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+html body #root .app-v2 .nj-hack-tips em{font-style:normal;color:#f7e8b2;flex:none}
+.nj-dialog label input[type=url]{text-align:left}
+/* أربعة تبويبات: شبكة ٢×٢ على الجوال بدل صف ينقص */
+@media(max-width:760px){
+html body #root .app-v2 .arena .ar-tabs{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;width:100%!important;max-width:100%!important;box-sizing:border-box}
+html body #root .app-v2 .arena .ar-tabs button{white-space:nowrap;overflow:visible!important;justify-content:center;min-width:0!important;width:100%!important}
+}
+html body #root .app-v2 .arena.nj-hack-on .ar-tabs button.selected:not([data-nj-hack]){background:transparent!important;box-shadow:none!important;color:inherit!important}
+
+
+/* «الأقرب إليك» تمشي مع النزول: نفس البطاقة على كل المقاسات، وعلى الجوال أصغر */
+html body #root .app-v2 .wk-focus{animation:none!important;position:sticky!important;top:84px;z-index:6;align-self:start}
+@media(max-width:760px){
+html body #root .app-v2 .wk-wrap{display:flex!important;flex-direction:column}
+html body #root .app-v2 .wk-focus{top:68px;align-self:stretch;width:100%;box-sizing:border-box;display:flex!important;flex-direction:column;gap:5px!important;padding:10px 12px!important;border-radius:18px;min-height:0!important}
+html body #root .app-v2 .wk-focus>*{margin:0!important}
+html body #root .app-v2 .wk-focus .wk-tag{font-size:.68rem!important;padding:2px 8px!important;align-self:flex-start}
+html body #root .app-v2 .wk-focus h3{font-size:.98rem!important;line-height:1.45!important}
+html body #root .app-v2 .wk-focus p{font-size:.72rem!important;line-height:1.4!important}
+html body #root .app-v2 .wk-focus .wk-when{display:flex!important;flex-wrap:wrap;align-items:baseline;gap:0 10px;padding:5px 10px!important;border-radius:12px}
+html body #root .app-v2 .wk-focus .wk-when b{font-size:1.02rem!important}
+html body #root .app-v2 .wk-focus .wk-when :not(b){font-size:.72rem!important}
+html body #root .app-v2 .wk-focus .wk-open{min-height:40px!important;padding:0 14px!important;font-size:.82rem!important}
+html body #root .app-v2 .wk-focus .wk-week{margin-block-start:2px!important}
+html body #root .app-v2 .wk-focus .wk-week>*{height:4px!important;min-height:0!important}
+html body #root .app-v2 .wk-focus :is(.wk-note,.wk-week+*){font-size:.66rem!important;line-height:1.3!important}
+}
+html body #root .app-v2 .landing-intro:empty{display:none}

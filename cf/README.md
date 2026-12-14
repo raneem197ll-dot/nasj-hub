@@ -1,30 +1,23 @@
-# نَسْج على Cloudflare — المرحلة ١
+# نَسْج هب على Cloudflare
 
-خادم الحسابات والصلاحيات (TypeScript + Workers + D1). **غير منشور وغير مربوط بالواجهة بعد.** نسخة v25 في الجذر باقية كما هي.
+نسخة الترحيل (Workers + D1 + KV). **لم تُنشر بعد.** نسخة v25 في جذر المشروع باقية كما هي.
 
-## التشغيل محليًا
-    npm install
-    npm run typecheck && npm test
-    npm run migrate:local && npm run dev
-
-## المسارات
-| المسار | الغرض |
+| تريدون | افتحوا |
 |---|---|
-| POST /api/nasj/auth/google | دخول وتسجيل (طالب، منشئ بدعوة، مسؤول شركة) |
-| GET /api/nasj/session · POST /api/nasj/auth/logout · /api/nasj/devices | الجلسات |
-| GET/POST /api/nasj/companies | فتح المساحة، طلب الشركة، اعتمادها، الدعوة، أدوار الفريق |
-| GET /api/nasj/company/team | فريق الشركة والدعوات (لمسؤولها) |
-| GET/POST /api/nasj/access | النادي: وحدات حرة، أدوار، أعضاء، تفويض وسحب |
-| POST /api/nasj/admin/hold | إيقاف حساب وتفعيله (للمنشئ) |
+| ما الذي يعمل وما الذي لم يُنقل | `STATUS.md` |
+| النشر وربط GitHub والنطاق | `DEPLOYMENT.md` |
+| دليل إدارة المنصة | `ADMIN_GUIDE.md` |
+| النسخ الاحتياطي والاستعادة | `BACKUP_AND_RECOVERY.md` |
+| تدقيق الحسابات واستمرارية البيانات | `AUTH_AUDIT.md` |
+| البنية · الأمان · التكلفة · الاختبارات | `ARCHITECTURE.md` · `SECURITY.md` · `COSTS.md` · `TEST_REPORT.md` |
 
-## لم يُنقل بعد
-- الواجهة وزر Google، وتحديات الشركة وتسليم المقيّمين (المرحلة ٤)
-- محتوى الأندية وأنشطتها ومهامها، وتجهيز الأندية الأولى تلقائيًا (المرحلة ٢)
-- الملفات والشهادات والتقارير (المرحلة ٣)
-- Turnstile، النسخ الاحتياطي، لوحة الاستهلاك، بيئة التجربة (المرحلة ٥)
-- حسابات v25 بكلمة المرور لا تُنقل (لا دخول بكلمة مرور هنا)
+## التشغيل محليًا (يتطلب Node 22)
+    npm install
+    npm test                 # اختبارات الخادم
+    npm run test:certificates # قياس إصدار 50 إلى 1000 شهادة
+    npm run migrate:local
+    npm run dev              # http://127.0.0.1:8787
 
-## المطلوب قبل أي نشر
-1. معرّف Google OAuth (Client ID) في `GOOGLE_CLIENT_ID`
-2. إنشاء قاعدة D1 ووضع معرّفها في `wrangler.jsonc`
-3. موافقتك الصريحة
+الدخول يحتاج معرّف Google في `.dev.vars` (انسخوا `.dev.vars.example`) مع إضافة `http://127.0.0.1:8787` في إعدادات Google.
+
+`npm run build` يأخذ الواجهة من `../public`، لذلك يجب أن يبقى مجلد `cf` داخل المشروع الكامل.

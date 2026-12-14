@@ -1,5 +1,7 @@
 const menuGroups={home:'مساحتي',hier:'إدارة النادي',programs:'التنفيذ',builder:'التوثيق',tree:'الأدوات السابقة',audit:'الضبط'}
-const menuOrder=['home','timeline','task','announcement','meeting','hier','members','application','points','programs','studio','partner','finance','builder','library','document','file','cert','tree','report','audit','trash']
+const menuSets=[['مساحتي',['home','timeline','task','announcement','meeting']],['إدارة النادي',['hier','members','application','points']],['اللجان والبرامج',['programs','studio','gallery']],['الوثائق',['cert','file','data','deanery','report']],['الشراكات والمالية',['partner','finance']],['السجلات والضبط',['tree','audit','trash']]]
+// في السحابة: ما لم يُنقل لا يظهر في القائمة، والأقسام مجمّعة يُفتح منها ما تعملون فيه فقط
+const menuOrder=['home','timeline','task','announcement','meeting','hier','members','application','points','programs','studio','gallery','builder','library','document','cert','file','deanery','data','report','partner','finance','tree','audit','trash'].filter(k=>window.nasjCloud?!['builder','library','document'].includes(k):k!=='gallery')
 let focusId='',chosen=[],filters={},summarySeq=0,coreKey='',coreId='',coreVersion=0
 const stages={planned:'مخطط',live:'قيد التنفيذ',done:'منتهٍ',cancelled:'ملغى'}
 const ft={text:'نص أو قائمة',number:'عدد أو مبلغ',ids:'معرّفات موثوقة',ratio:'نسبة من إجمالي',photo:'صور',files:'مرفقات'}
@@ -24,8 +26,8 @@ function hierarchy(){
 }
 function programUI(){
  const p=pby(focusId)
- if(!p)return '<div class="overview">'+[['البرامج الظاهرة',data.programs.length],['مكتملة البيانات',data.programs.filter(v=>v.ready).length],['مخرجات تنتظر المراجعة',data.programs.reduce((n,v)=>n+v.outputs.filter(o=>o.state==='submitted').length,0)]].map(([t,v])=>'<div><strong>'+v+'</strong><br>'+t+'</div>').join('')+'</div><div class="row spread"><h3>البرامج ومتابعة المخرجات</h3>'+(data.manager?act('program','+ برنامج','','primary'):'')+'</div>'+data.inbox.map(t=>row(e(t.msg),act('focus','فتح',data.programs.find(p=>p.outputs.some(o=>o.id===t.o))?.id||''))).join('')+panels(data.programs.filter(t=>inScope(t.org)&&t.title.includes(q)).map(t=>row('<small>'+e(t.year+' · '+t.term+' · '+t.unitName)+'</small><h2>'+e(t.title)+'</h2>'+t.day+' · '+t.events.length+' فعاليات · '+stages[t.stage],badge(t)+act('focus','فتح',t.id))))
- return (p.meta.legacy?'<p class="panel">سجل سابق · راجعي السنة والفصل والتاريخ قبل الاعتماد. المساهمات المعتمدة سابقًا '+p.legacyTasks.length+'</p>':'')+'<div class="row">'+act('focus','→ البرامج')+(chosen.includes(p.id)?btn('page','العودة للتقرير','builder'):'')+badge(p)+'<b>'+e(p.title)+'</b> · '+(p.approval==='approved'?'معتمد':'بانتظار الاعتماد')+'</div><div class="panel"><p>'+e(p.meta.goal)+'</p><p>'+e([p.unitName,p.ptype,p.year,p.term,p.day,stages[p.stage]].join(' · '))+'</p><small>'+e(p.events.map(v=>v.title+' '+v.day).join('، '))+'</small><div class="row actions">'+(p.manager?act('output','+ مخرج',p.id,'primary')+act('event','+ فعالية',p.id)+act('stage','الحالة',p.id)+act('editProgram','تعديل',p.id)+act('distribution','حفظ التوزيع',p.id)+(p.report?act('include','إعداد التقرير',p.id):'')+(can('approve',p.org)?act('approveProgram','اعتماد البرنامج',p.id):''):'')+'</div></div>'+panels(p.outputs.map(o=>{
+ if(!p)return '<div class="overview">'+[['البرامج الظاهرة',data.programs.length],['مكتملة البيانات',data.programs.filter(v=>v.ready).length],['مخرجات تنتظر المراجعة',data.programs.reduce((n,v)=>n+v.outputs.filter(o=>o.state==='submitted').length,0)]].map(([t,v])=>'<div><strong>'+v+'</strong><br>'+t+'</div>').join('')+'</div><div class="row spread"><h3>البرامج ومتابعة المخرجات</h3>'+(data.manager?act('program','+ برنامج','','primary'):'')+'</div>'+data.inbox.map(t=>row(e(t.msg),act('focus','فتح',data.programs.find(p=>p.outputs.some(o=>o.id===t.o))?.id||''))).join('')+panels(data.programs.filter(t=>inScope(t.org)&&t.title.includes(q)).map(t=>`<div class="prog" style="--pc:${pcolor(t.meta.color)}">`+row('<small>'+e(t.year+' · '+t.term+' · '+t.unitName)+'</small><h2>'+e(t.title)+'</h2>'+t.day+' · '+t.events.length+' فعاليات · '+stages[t.stage],badge(t)+act('focus','فتح',t.id))+'</div>'))
+ return (p.meta.legacy?'<p class="panel">سجل سابق · راجعي السنة والفصل والتاريخ قبل الاعتماد. المساهمات المعتمدة سابقًا '+p.legacyTasks.length+'</p>':'')+'<div class="row">'+act('focus','→ البرامج')+(chosen.includes(p.id)?btn('page','العودة للتقرير','builder'):'')+badge(p)+'<b>'+e(p.title)+'</b> · '+(p.approval==='approved'?'معتمد':'بانتظار الاعتماد')+'</div><div class="panel prog" style="--pc:'+pcolor(p.meta.color)+'"><p>'+e(p.meta.goal)+'</p><p>'+e([p.unitName,p.ptype,p.year,p.term,p.day,stages[p.stage]].join(' · '))+'</p><small>'+e(p.events.map(v=>v.title+' '+v.day).join('، '))+'</small><div class="row actions">'+(p.manager?act('output','+ مخرج',p.id,'primary')+act('event','+ فعالية',p.id)+act('stage','الحالة',p.id)+act('editProgram','تعديل',p.id)+act('distribution','حفظ التوزيع',p.id)+(p.report&&!window.nasjCloud?act('include','إعداد التقرير',p.id):'')+(can('approve',p.org)?act('approveProgram','اعتماد البرنامج',p.id):''):'')+'</div></div>'+panels(p.outputs.map(o=>{
  const b=o.body,spec=o.spec,m=p.manager
  let actions=''
  if(m&&['open','returned'].includes(o.state))actions+=act('editOutput','تعديل',o.id)
@@ -90,13 +92,13 @@ function coreOpen(a,id){
  else if(a==='orgApply'){h='إضافة هيكل من قالب';b=pick('id','القالب',tlist('org'))+pick('parent','تحت',orgs())}
  else if(a==='orgDelete'||a==='orgMerge'){h='أرشفة '+par.name;b=(a==='orgMerge'?pick('parent','دمج في',Object.fromEntries(Object.entries(orgs()).filter(([k])=>!chain(k).includes(id)))):'تنتقل العضويات والوحدات الفرعية إلى المستوى الأعلى.')+'<p>سيُسحب التفويض المباشر للوحدة وتتغير الصلاحيات الموروثة. تبقى الإصدارات السابقة محفوظة.</p>';send='تأكيد'}
  else if(['program','editProgram','launch'].includes(a)){
- h='سجل البرنامج';b=title(p?.title)+field('ptype','نوع البرنامج',p?.ptype)+field('day','التاريخ',p?.day,'date')+field('year','السنة الدراسية',p?.year)+field('term','الفصل',p?.term)
+ h='سجل البرنامج';b=title(p?.title)+field('ptype','نوع البرنامج',p?.ptype)+field('day','التاريخ',p?.day,'date')+field('year','السنة الدراسية',p?.year)+field('term','الفصل',p?.term)+colorField(p?.meta?.color)+(a==='editProgram'&&window.nasjCloud?area('goal','الهدف',p.meta.goal):'')
  if(a==='launch'){
  const plan=data.plans.find(v=>v.id===id)
  h='بدء التنفيذ';send='إنشاء سجل التنفيذ'
  b='<div class="launchIntro"><small>نسخة '+plan.revision+' · '+e(plan.due)+'</small><h2>'+e(plan.title)+'</h2><p>ينتقل الاسم والموعد فقط. تبقى ملاحظات الإعداد خاصة بالمحررين، ويظل نشر الإعلان خطوة مستقلة.</p></div>'+field('ptype','نوع البرنامج')+field('year','السنة الدراسية')+field('term','الفصل')
  }
- if(a!=='editProgram')b+=pick('org','الجهة المالكة',Object.fromEntries(Object.entries(orgs()).filter(([k])=>can('programs',k))),s)+area('goal','الهدف')+opt3('template','استخراج متطلبات القالب',{'':'بدون',...tlist('report')})+opt3('distribution','نسخ توزيع سابق',{'':'بدون',...tlist('distribution')})
+ if(a!=='editProgram')b+=pick('org','الجهة المالكة',Object.fromEntries(Object.entries(orgs()).filter(([k])=>can('programs',k))),s)+area('goal','الهدف')+(window.nasjCloud?'':opt3('template','استخراج متطلبات القالب',{'':'بدون',...tlist('report')}))+opt3('distribution','نسخ توزيع سابق',{'':'بدون',...tlist('distribution')})
  }else if(a==='stage'){h='حالة البرنامج';b=pick('stage','الحالة',stages,p.stage)}
  else if(a==='event'){h='فعالية تابعة للبرنامج';b=title()+field('day','التاريخ',p.day,'date')}
  else if(a==='output'||a==='editOutput'){
@@ -105,7 +107,7 @@ function coreOpen(a,id){
  let groups=Object.fromEntries(Object.entries(orgs()).map(([k,v])=>['unit:'+k,'وحدة · '+v]))
  b=title(spec.title)+(o?'':opt3('event','النطاق',{'':'البرنامج',...Object.fromEntries(p.events.map(v=>[v.id,v.title]))}))+pick('assignee','الجهة أو الفرد',{...groups,...people},spec.assignee)+pick('reviewer','المراجع المستقل',data.people,spec.reviewer||user.id)+field('due','الموعد',spec.due||p.day,'date')+(o?'':opt3('quickField','الحقل في التقرير',{'':'مخرج مخصص',...metricNames,images:'صور البرنامج'}))+field('field','مفتاح الحقل',spec.field,'text',true,o?'readonly':'')+pick('type','نوع البيانات',ft,spec.type)+field('count','الحد الأدنى للعناصر',spec.count||1,'number')+field('ext','الامتدادات مثل pdf,mp4',spec.ext,'text',false)+check3('required','إلزامي للاعتماد',spec.required??true)
  }else if(a==='submit'){
- h=spec.title;b=spec.type==='ratio'?field('value','المتحقق أو عدد الراضين','','number')+field('base','الإجمالي أو عدد المستجيبين','','number'):spec.type==='number'?field('value','القيمة','','number',true,'step="any"'):['photo','files'].includes(spec.type)?field('attachments','المرفقات · حتى ٨ ميجابايت للملف','','file',true,'multiple'):area('value',spec.type==='ids'?'معرّفات موثوقة فقط، كل معرّف بسطر':'كل عنصر في سطر','',true)
+ h=spec.title;b=spec.type==='ratio'?field('value','المتحقق أو عدد الراضين','','number')+field('base','الإجمالي أو عدد المستجيبين','','number'):spec.type==='number'?field('value','القيمة','','number',true,'step="any"'):['photo','files'].includes(spec.type)?field('attachments','المرفقات · حتى '+(window.nasjCloud?'٥':'٨')+' ميجابايت للملف','','file',true,'multiple'):area('value',spec.type==='ids'?'معرّفات موثوقة فقط، كل معرّف بسطر':'كل عنصر في سطر','',true)
  }else if(a==='changeReviewer'){h='المراجعة';b=pick('reviewer','المراجع الجديد',data.people)}else if(a==='return'){h='إرجاع للمراجعة';b=area('reason','ملاحظات مطلوبة','',true)}
  else if(a==='cert'||a==='report'){
  h='رفع قالب';b=title()+field('templateFile',a==='cert'?'صفحة PDF واحدة أو صورة':'مستند Word بصيغة DOCX','','file')
@@ -186,11 +188,15 @@ const area=(n,label,v='',req=false)=>`<label>${label}<textarea name="${n}" rows=
 const form=(a,body,title='حفظ')=>`<form data-form="${a}">${body}<p class="error" role="alert"></p><div class="row actions"><button class="primary">${title}</button></div></form>`
 const panels=(a,empty='لا توجد عناصر هنا حاليًا')=>a.join('')||`<div class="panel mut">${empty}</div>`
 const row=(left,right='')=>`<div class="item"><div>${left}</div><div class="row">${right}</div></div>`
+// بلا # حتى لا يغيّر مولّد الثيم ألوان البرامج
+const PCOLORS=Object.fromEntries(Object.entries({f7e8b2:'أصفر',ff7d6b:'مرجاني','5fd08a':'أخضر','4fd8cb':'فيروزي',c79bff:'بنفسجي',ff8fc4:'وردي',ffb257:'برتقالي',e0435c:'أحمر'}).map(([k,n])=>['#'+k,n]))
+const pcolor=v=>PCOLORS[v]?v:'#f7e8b2'
+const colorField=v=>window.nasjCloud?`<fieldset class="swatches"><legend>لون البرنامج</legend>${Object.entries(PCOLORS).map(([c,n])=>`<label title="${n}"><input type="radio" name="color" value="${c}" aria-label="${n}" ${c===pcolor(v)?'checked':''}><span style="--pc:${c}"></span></label>`).join('')}</fieldset>`:''
 const weave=`<svg viewBox="0 0 490 220" preserveAspectRatio="xMinYMid slice" fill="none" aria-hidden="true">${Array.from({length:29},(_,i)=>`<path stroke="${i<14?'#f78558':'#fbd081'}" stroke-width="1.6" d="M -15 ${-55+i*8} C 120 ${355-i*6} 245 ${-175+i*8} ${350+i*5} 260"/>`).join('')}</svg>`
 const kinds={task:'المهام',document:'الوثائق',meeting:'الاجتماعات',announcement:'الإعلانات',application:'الانضمام',partner:'الشراكات',finance:'المالية',file:'أرشيف الوثائق',report:'تقارير المهام'}
 const units={branch:'فرع',department:'قسم',committee:'لجنة',plan:'خطة',program:'برنامج',event:'فعالية',task:'مهمة'}
 const states={open:'جديدة',requested:'بانتظار القرار',active:'قيد التنفيذ',submitted:'للمراجعة',approved:'معتمدة',returned:'تحتاج تعديل',issued:'صادرة',revoked:'ملغاة',rejected:'مرفوضة',waiting:'قائمة الانتظار'}
-const pages={...extra,home:'لوحة النادي',timeline:'جدولي',task:'المهام',tree:'سجل الخطط',members:'الأعضاء والتفويض',document:'طلبات الوثائق',cert:'طباعة الشهادات',meeting:'الاجتماعات',application:'الانضمام',announcement:'الإعلانات',report:'تقارير المهام',file:'أرشيف الوثائق',partner:'الشراكات',finance:'المالية',audit:'سجل العمليات',trash:'المحذوفات',studio:'إعداد البرامج',points:'سجل النقاط'}
+const pages={...extra,home:'لوحة النادي',timeline:'جدولي',task:'المهام',tree:'سجل الخطط',members:'الأعضاء والتفويض',document:'طلبات الوثائق',cert:window.nasjCloud?'الشهادات':'طباعة الشهادات',...(window.nasjCloud&&{data:'استيراد وتصدير'}),meeting:'الاجتماعات',application:'الانضمام',announcement:'الإعلانات',report:'تقارير المهام',file:'أرشيف الوثائق',partner:'الشراكات',finance:'المالية',audit:'سجل العمليات',trash:'المحذوفات',studio:'إعداد البرامج',points:'سجل النقاط',...(window.nasjCloud&&{gallery:'المعرض الإعلامي',programs:'تسليم اللجان'}),...(window.nasjCloud&&{deanery:'تقارير العمادة'})}
 const paths=['M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z','M4 5h16v16H4zM8 3v5m8-5v5M4 11h16','M4 4h16v16H4zM8 12l3 3 6-7','M3 6h7l2 3h9v11H3z','M15 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M3 21a8 7 0 0 1 16 0M18 5q7 4 0 8','M5 3h10l4 4v14H5zM9 11h6m-6 5h5','M12 16a6 6 0 1 1 0-12 6 6 0 1 1 0 12M9 16l-1 6 4-2 4 2-1-6','M3 6h12v12H3zM15 10l6-4v12l-6-4','M4 12h16M12 4v16','M3 10l16-6v16L3 14zM6 16l2 5','M4 20V9m7 11V4m7 16v-7','M3 6h18v14H3zM3 10h18','M3 13l6-6 12 7-6 6z','M3 5h18v14H3zM8 12h8','M12 21a9 9 0 1 1 0-18 9 9 0 1 1 0 18M12 7v5l4 2','M3 6h18M9 3h6M6 6v15h12V6']
 const can=(p,id=s)=>data.scope[id]?.includes(p),any=p=>Object.values(data.scope).some(a=>a.includes(p)),owner=()=>roles.admin||data.club.owner===user.id
 const node=id=>data.units.find(x=>x.id===id),label=id=>id===c?data.club.name:node(id)?.name||'',chain=id=>id===c?[c]:[...chain(node(id).parent),id]
@@ -212,9 +218,9 @@ function show(title,body){
  dialog=$('dialog');dialog.innerHTML=`<div class="row spread"><h2>${e(title)}</h2>${btn('close','إغلاق')}</div>${body}`
  dialog.showModal()
 }
-function message(t){let el=document.createElement('div');el.className='notice';el.textContent=t;root.append(el);setTimeout(()=>el.remove(),3800)}
+function message(t){if(window.nasjCloud)window.nasjSfx?.(/شهاد/.test(t)?'success':'pop');let el=document.createElement('div');el.className='notice';el.textContent=t;root.append(el);setTimeout(()=>el.remove(),3800)}
 async function load(){
- const session=await api('session');user=session.user;demo=session.demo;workEnabled=session.work
+ const session=await api('session');window.nasjSession=session;user=session.user;demo=session.demo;workEnabled=session.work
  if(!user){
  taskFilter11='all';clubFilter11='';data=null;roles=null;folder='';chosen=[];filters={};focusId='';q='';section7='overview';page='home'
  if(!demo.length)return gate.welcome()
@@ -242,14 +248,15 @@ async function load(){
  }
 }
 function draw(){
- const restricted={builder:'reports',cert:'issue',finance:'finance',file:'files',audit:'audit',trash:'delete',report:'reports'}
- const nav=menuOrder.map(k=>[k,pages[k]]).map(([k,t],i)=>!owner()&&!own().length&&!['application','home'].includes(k)||restricted[k]&&!any(restricted[k])?'':(menuGroups[k]?'<small class="navGroup">'+menuGroups[k]+'</small>':'')+btn('page',`<svg viewBox="0 0 24 24"><path d="${paths[Object.keys(pages).indexOf(k)%paths.length]||paths[k==='studio'?3:13]}"/></svg>${t}`,k,page===k?'active':'')).join('')
+ const restricted={deanery:'reports',builder:'reports',cert:'issue',data:'export',finance:'finance',file:'files',audit:'audit',trash:'delete',report:'reports'}
+ const items=menuOrder.filter(k=>pages[k]).map(k=>[k,pages[k]]).map(([k,t],i)=>[k,!owner()&&!own().length&&!['application','home'].includes(k)||restricted[k]&&!any(restricted[k])&&!(window.nasjCloud&&(k==='cert'&&any('approve')||k==='data'&&(any('members')||any('programs'))))?'':btn('page',`<svg viewBox="0 0 24 24"><path d="${paths[Object.keys(pages).indexOf(k)%paths.length]||paths[k==='studio'?3:13]}"/></svg>${t}`,k,page===k?'active':'')])
+ const nav=window.nasjCloud?menuSets.map(([head,keys])=>{const part=items.filter(x=>x[1]&&keys.includes(x[0])).map(x=>x[1]).join('');return part?'<details class="navFold"'+(keys.includes(page)?' open':'')+'><summary>'+head+'</summary>'+part+'</details>':''}).join(''):items.map(x=>x[1]?(menuGroups[x[0]]?'<small class="navGroup">'+menuGroups[x[0]]+'</small>':'')+x[1]:'').join('')
  root.innerHTML=`${nav7(roles.admin?'إدارة المنصة':'مساحة النادي',true)}
  <div class="context7">${btn('menus7','☰ الأقسام')}<select aria-label="النادي" id="club">${opts(Object.fromEntries(data.clubs.map(t=>[t.id,t.name])),c)}</select>
  ${roles.admin?'<b>وضع الإدارة</b>':roles.live.some(v=>v.id===c)?'<small>'+roles.live.filter(v=>v.id===c).map(v=>e(v.title)).join(' · ')+'</small>':''}
  ${workEnabled?'<a href="/?ops=work">مساحة خاصة</a>':''}${demo.length?btn('club','+ نادٍ')+'<a href="/original">الواجهة السابقة</a>':''}</div>
- <div class="layout"><aside>${nav}</aside><div><div class="row spread"><h2>${pages[page]}</h2><div class="row">${owner()?btn('lead-refresh','طلبات القيادة · '+roles.inbox.filter(r=>r.c===c).length)+btn('settings','إعدادات النادي'):''}${can('members')&&can('add')?btn('import','استيراد مهام'):''}${can('add')?btn('new','+ مهمة جديدة','task','primary'):''}</div></div>
- ${page==='timeline'?'':`<div class="filters"><select id="scope" aria-label="تصفية حسب النطاق">${opts({...scopes(),[c]:'كل الفروع واللجان'},s)}</select><input id="search" type="search" placeholder="ابحثي بالاسم أو المهمة أو المهارة" value="${e(q)}"></div>`}
+ <div class="layout"><aside>${nav}</aside><div><div class="row spread"><h2>${pages[page]}</h2><div class="row">${owner()&&(!window.nasjCloud||roles.inbox.some(r=>r.c===c))?btn('lead-refresh','طلبات القيادة · '+roles.inbox.filter(r=>r.c===c).length):''}${owner()&&(!window.nasjCloud||page==='home')?btn('settings','إعدادات النادي'):''}${!window.nasjCloud&&can('members')&&can('add')?btn('import','استيراد مهام'):''}${can('add')&&(!window.nasjCloud||page==='home'||page==='task')?btn('new','+ مهمة جديدة','task','primary'):''}</div></div>
+ ${page==='timeline'||window.nasjCloud&&(page==='home'||page==='gallery')?'':`<div class="filters"><select id="scope" aria-label="تصفية حسب النطاق">${opts({...scopes(),[c]:'كل الفروع واللجان'},s)}</select>${window.nasjCloud&&(page==='cert'||page==='data'||page==='deanery')?'':`<input id="search" type="search" placeholder="ابحثي بالاسم أو المهمة أو المهارة" value="${e(q)}">`}</div>`}
  ${page==='home'?(owner()?accessPanel():btn('lead-apply','طلب صلاحية قيادية')):''}<div id="content"></div></div></div><dialog></dialog>`
  content()
 }
@@ -276,7 +283,16 @@ function card(r){
  }
  return row(`<div class="row"><h3>${e(r.title)}</h3><span class="pill ${st}">${states[st]}</span></div><small>${e([r.person,...chain(r.scope).slice(1).filter(x=>node(x).kind!=='task').map(label),b.due,b.skill,b.priority,b.earned!=null?b.earned+' نقاط':'',b.amount?b.amount+' ر.س · '+b.category:''].filter(Boolean).join(' · '))}</small>${[b.details,b.evidence,b.feedback,b.reason,k==="meeting"?b.start:"",b.attendance?'الحضور المسجل لديك '+b.attendance.length:''].filter(Boolean).map(v=>'<p>'+e(v)+'</p>').join('')}`,a)
 }
+// في النسخة السحابية: أقسام لم تُنقل بعد، وصفحة الشهادات تعمل بتوليد الملف داخل المتصفح
+const notMoved=['builder','library','document']
+function clubExtra(host,kind){
+ import('/club.js').then(m=>m.render(host,{club:c,kind,open:k=>{page=k;q='';draw();window.scrollTo(0,0)}})).catch(()=>{host.innerHTML='<p class="error">تعذر تحميل الصفحة. تحققوا من الاتصال وأعيدوا المحاولة.</p>'})
+}
 function content(){
+ if(window.nasjCloud&&notMoved.includes(page)){$('#content').innerHTML=(page==='document'?myCertificates(true):'')+'<div class="panel"><h2>هذا القسم لم يُنقل بعد</h2><p>سيعمل في دفعة لاحقة من النقل. المهام والأعضاء والاجتماعات والإعلانات والشهادات تعمل الآن.</p></div>';return}
+ if(window.nasjCloud&&page==='gallery'){clubExtra($('#content'),'gallery');return}
+ if(window.nasjCloud&&page==='deanery'){const host=$('#content');import('/reports.js').then(m=>m.render(host,{club:c,scope:s})).catch(()=>{host.innerHTML='<p class="error">تعذر تحميل الصفحة. تحققوا من الاتصال وأعيدوا المحاولة.</p>'});return}
+ if(window.nasjCloud&&(page==='cert'||page==='data')){const host=$('#content');if(page==='cert'&&!can('issue')&&!can('approve'))return host.innerHTML='<p>اختاروا نطاقًا تملكون فيه صلاحية الإصدار.</p>';import(page==='cert'?'/certificates.js':'/data.js').then(m=>m.render(host,{club:c,scope:s})).catch(()=>{host.innerHTML='<p class="error">تعذر تحميل الصفحة. تحققوا من الاتصال وأعيدوا المحاولة.</p>'});return}
  const rr=data.records.filter(r=>!!r.deleted===(page==='trash')&&inScope(r.scope)&&JSON.stringify(r).includes(q))
  const tasks=rr.filter(r=>r.kind==='task'),done=tasks.filter(r=>r.state==='approved'),queue=rr.filter(r=>['submitted','requested','returned','waiting'].includes(r.state))
  let html=''
@@ -284,8 +300,10 @@ function content(){
  else if(page==='studio')html=studio()
  else if(page==='file')html=filesView(rr)
  else if(page==='points')html=pointView(rr)
- else if(page==='home'){
- html=`<div class="hero">${weave}<h1>${e(label(s))}</h1><p>${queue.length?'عندك '+queue.length+' عناصر بانتظار إجراء أو متابعة.':'ما عندك طلبات معلّقة في هذا النطاق.'} اكتمل ${done.length} من ${tasks.length} مهام.</p>${roles.admin?btn('page','سجل العمليات','audit'):own().length?btn('new','طلب وثيقة ختامية','document'):btn('new','طلب انضمام','application')}</div>
+ else if(page==='home'&&window.nasjCloud){
+ html=`<div class="hero">${weave}<h1>${e(label(s))}</h1><p>${queue.length?'عندكم '+queue.length+' عناصر بانتظار إجراء أو متابعة.':'لا طلبات معلّقة في هذا النطاق.'} اكتمل ${done.length} من ${tasks.length} مهام.</p>${roles.admin?btn('page','سجل العمليات','audit'):own().length?'':btn('new','طلب انضمام','application')}</div><div id="dash"></div>${queue.length?'<h2>تحتاج متابعة</h2>'+panels(queue.map(card)):''}`
+ }else if(page==='home'){
+ html=`<div class="hero">${weave}<h1>${e(label(s))}</h1><p>${queue.length?'عندك '+queue.length+' عناصر بانتظار إجراء أو متابعة.':'ما عندك طلبات معلّقة في هذا النطاق.'} اكتمل ${done.length} من ${tasks.length} مهام.</p>${roles.admin?btn('page','سجل العمليات','audit'):own().length?(window.nasjCloud?'':btn('new','طلب وثيقة ختامية','document')):btn('new','طلب انضمام','application')}</div>
  <div class="stats">${[['task','المهام المفتوحة',tasks.length-done.length],['task','المهام المعتمدة',done.length],['document','طلبات الوثائق',rr.filter(t=>t.kind==='document'&&t.state==='requested').length],['points','نقاط النشاط',done.reduce((n,t)=>n+t.body.earned,0)+data.points.filter(t=>inScope(t.scope)).reduce((n,t)=>n+t.delta,0)]].map(([k,t,n])=>btn('page',t+'<strong>'+n+'</strong>',k)).join('')}</div><h2>تحتاج متابعة</h2>${panels(queue.map(card),'تمت متابعة جميع الطلبات')}<h2>أقرب التسليمات</h2>${panels(tasks.filter(r=>!['approved','submitted'].includes(r.state)).sort((a,b)=>a.body.due.localeCompare(b.body.due)).slice(0,5).map(card))}`
  }else if(page==='timeline'){
  let all=data.timeline.map(r=>({...r,b:JSON.parse(r.body)})).sort((a,b)=>a.b.due.localeCompare(b.b.due))
@@ -300,9 +318,10 @@ function content(){
  else{
  const right={finance:'finance',file:'files',report:'reports'}[page]
  let allow=page==='document'?own().length:page==='application'?!roles.admin&&!own().length&&data.club.open:page!=='task'&&can('add')&&(!right||can(right))
- html='<div class="row">'+(allow?btn('new',page==='document'?'طلب وثيقة':page==='application'?'تقديم طلب':'إضافة سجل',page,'primary'):'')+(can('reports')&&can('export')?['pdf','xlsx','docx'].map(f=>link(P+'export?club='+c+'&scope='+s+'&kind='+(page==='report'?'task':page)+'&fmt='+f,(page==='report'?'تقرير المهام ':'تصدير ')+f.toUpperCase())).join(''):'')+'</div>'+panels(rr.filter(r=>r.kind===page).map(card))
+ html='<div class="row">'+(allow?btn('new',page==='document'?'طلب وثيقة':page==='application'?'تقديم طلب':'إضافة سجل',page,'primary'):'')+(!window.nasjCloud&&can('reports')&&can('export')?['pdf','xlsx','docx'].map(f=>link(P+'export?club='+c+'&scope='+s+'&kind='+(page==='report'?'task':page)+'&fmt='+f,(page==='report'?'تقرير المهام ':'تصدير ')+f.toUpperCase())).join(''):'')+'</div>'+panels(rr.filter(r=>r.kind===page).map(card))
  }
  $('#content').innerHTML=(page==='document'?myCertificates(true):'')+html
+ if(window.nasjCloud&&page==='home'&&$('#dash'))clubExtra($('#dash'),'home')
 }
 function certUI(){
  if(!can('issue')||!can('export'))return '<p>اختاري نطاقًا تملكين فيه الإصدار والتصدير.</p>'
@@ -340,7 +359,7 @@ function open(a,id){
  else if(a==='unit'){heading='إضافة تحت '+label(s);body=pick('kind','المستوى',units)+title+details+field('location','المكان','','text',false)+field('due','الموعد','','date',false)}
  else if(a==='transfer'){heading='تسليم القيادة';body=sel+field('confirm','ستُسحب كل التفويضات. اكتبي '+data.club.name+' للتأكيد')}
  else if(a==='submit'){heading='تسليم '+r.title;body=area('evidence','وصفي مساهمتك أو أضيفي رابط الدليل',b.evidence,true)+attachment}
- else if(a==='attend'){heading='الحضور';body=b.code?sel+'<img alt="رمز الاجتماع" style="max-width:210px;display:block" src="'+P+'meeting/'+r.id+'?club='+c+'"><small>للتجربة على الجهاز نفسه · </small>'+e(b.code):field('code','رمز الاجتماع')}
+ else if(a==='attend'){heading='الحضور';body=b.code?sel+(window.nasjCloud?'<p>رمز حضور اليوم</p><p dir="ltr" style="font-size:2rem;font-weight:800;letter-spacing:.18em;margin:0">'+e(b.code)+'</p><small>يكتبه العضو من هاتفه في يوم الاجتماع.</small>':'<img alt="رمز الاجتماع" style="max-width:210px;display:block" src="'+P+'meeting/'+r.id+'?club='+c+'"><small>للتجربة على الجهاز نفسه · </small>'+e(b.code)):field('code','رمز الاجتماع')}
  else if(a==='approve'&&r.kind==='task'){heading='اعتماد المساهمة';body='<p>'+e(b.evidence)+'</p>'+(can('score',r.scope)?field('quality','جودة التنفيذ من ٠ إلى ٥',0,'number',true,'min="0" max="5"'):'')+'<small>التسليم المبكر يضيف ٣ نقاط والتأخر يخصم ٣.</small>'}
  else{heading={issue:'اعتماد الوثيقة وإرفاقها للطالب',cancel:'إلغاء الوثيقة',reject:'سبب القرار',delete:'نقل للمحذوفات',restore:'استعادة',approve:'قبول الطلب',revoke:'سحب التفويض وما يعتمد عليه',wait:'نقل إلى الانتظار'}[a];body=['reject','cancel'].includes(a)?area('reason','السبب','',true):'<p>'+e(r?.title)+'</p>';ok='تأكيد'}
  show(heading,form(a,body,ok))
@@ -353,6 +372,8 @@ root.onclick=async ev=>{
  try{
  if(a==='filter11'){taskFilter11=id;dashboard();root.querySelector('[data-a=filter11][aria-pressed=true]')?.focus({preventScroll:true});return}
  if(a==='section7'){section7=id;return reviewPage()}
+ if(a==='heavy7')return heavy7(id)
+ if(a==='recover7')return recover7(id)
  if(a.startsWith('fix-'))return fix7(a,id)
  if(a==='menus7')return show('أقسام النادي','<div class="all7">'+(workEnabled?'<a href="/?ops=work">مساحة خاصة</a>':'')+$('aside').innerHTML+'</div>')
  if(a.startsWith('gate-'))return gate.click(a,id,t)
@@ -436,7 +457,7 @@ root.onsubmit=async ev=>{
  if(a==='new'&&kind==='file')d.folder=folder||c
  if(['draft','publish','withdraw'].includes(a)){d.revision=data.plans.find(p=>p.id===current)?.revision;d.editors=fd.getAll('editors');d.audience=fd.getAll('audience')}
  if(a==='grant'){d.rights=fd.getAll('rights');d.expires=d.until?Math.floor(new Date(d.until).getTime()/1000):0}
- if(d.attachment?.size){let up=new FormData();up.set('file',d.attachment);up.set('club',c);d.file=(await api('upload',up)).id}
+ if(d.attachment?.size){let up=new FormData();up.set('file',d.attachment);up.set('club',c);if(window.nasjCloud){up.set('purpose','attachment');up.set('scope',d.scope||data.records.find(v=>v.id===current)?.scope||s);d.file=(await api('files',up)).id}else d.file=(await api('upload',up)).id}
  delete d.attachment
  const result=await api('do',d)
  if(a==='club'){location.href='?ops='+result.id;return}
@@ -451,12 +472,14 @@ let roles
 const roleNames={owner:'قيادة النادي',deputy:'نيابة',leader:'قيادة وحدة'}
 const titleRole=r=>roleNames[r.kind]+' · '+e(r.club)+(r.label?' / '+e(r.label):'')
 function accessPanel(){
- const inbox=roles.inbox.filter(r=>!url.has('ops')||r.c===c).map(r=>row('<b>'+e(r.name)+'</b><small>'+titleRole(r)+'</small>',btn('lead-review','مراجعة',r.id,'primary'))).join('')
- return ((roles.admin||roles.owners.length)?`<section class="leadBox"><div class="row spread"><h2>طلبات القيادة · ${roles.inbox.filter(r=>!url.has('ops')||r.c===c).length}</h2>${btn('lead-refresh','تحديث')}</div>${inbox||'لا توجد طلبات بانتظارك.'}</section>`:'')
+ if(window.nasjCloud&&!roles.inbox.length)return ''  // لا لوحة فارغة: زر «طلبات القيادة» في الأعلى يكفي
+ // نصفّي حسب النادي فقط حين تكون الصفحة داخل نادٍ موجود فعلًا، وإلا ظهر العداد صفرًا للمنشئ
+ const here=url.has('ops')&&roles.clubs.some(t=>t.id===c),waiting=roles.inbox.filter(r=>!here||r.c===c),inbox=waiting.map(r=>row('<b>'+e(r.name)+'</b><small>'+titleRole(r)+'</small>',btn('lead-review','مراجعة',r.id,'primary'))).join('')
+ return ((roles.admin||roles.owners.length)?`<section class="leadBox"><div class="row spread"><h2>طلبات القيادة · ${waiting.length}</h2>${btn('lead-refresh','تحديث')}</div>${inbox||'لا توجد طلبات بانتظارك.'}</section>`:'')
 }
 let section7='overview'
-const action7={company:'تفعيل حساب شركة',hold:'تعليق الحساب',release:'إعادة التفعيل',reopen:'إعادة التقييم للشركة',settings:'تعديل الإعدادات',grant:'منح صلاحيات',revoke:'سحب التفويض',transfer:'نقل القيادة',new:'إضافة سجل',club:'إنشاء نادٍ',member:'عضوية',delete:'حذف',approve:'اعتماد',issue:'إصدار',restore:'استعادة الإعدادات السابقة',pause:'إيقاف التحدي',resume:'استئناف التحدي',signout:'إنهاء الجلسات',enable:'إتاحة التحديات',disable:'حجب التحديات',rename:'تعديل اسم الشركة'}
-const nav7=(title,inside=false)=>`<header class="top7"><div><a class="brand7" href="/">نَسْج</a><span>${e(title)}</span></div><div>${roles.admin?'<a href="/?view=overview&tab=activities">الأنشطة</a><a href="/?view=overview&tab=companies">الشركات</a>':''}${inside?`<a href="/?view=overview&hub=my">${roles.admin?'مركز التحكم':'كل أدواري'}</a>`:''}<small>${e(user.name)}</small>${btn('logout',demo.length?'تبديل الحساب':'خروج')}</div></header>`
+const action7={recover:'إصدار رمز استعادة',recovered:'استعادة حساب',email:'تغيّر البريد',heavyOff:'إيقاف العمليات الثقيلة',heavyOn:'تشغيل العمليات الثقيلة',company:'تفعيل حساب شركة',hold:'تعليق الحساب',release:'إعادة التفعيل',reopen:'إعادة التقييم للشركة',settings:'تعديل الإعدادات',grant:'منح صلاحيات',revoke:'سحب التفويض',transfer:'نقل القيادة',new:'إضافة سجل',club:'إنشاء نادٍ',member:'عضوية',delete:'حذف',approve:'اعتماد',issue:'إصدار',restore:'استعادة الإعدادات السابقة',pause:'إيقاف التحدي',resume:'استئناف التحدي',signout:'إنهاء الجلسات',enable:'إتاحة التحديات',disable:'حجب التحديات',rename:'تعديل اسم الشركة'}
+const nav7=(title,inside=false)=>`<header class="top7"><div><a class="brand7" href="/">نَسْج</a><span>${e(title)}</span></div><div>${roles.admin?'<a href="/?view=overview&tab=activities">الأنشطة</a><a href="/?view=overview&tab=companies">الشركات</a>':''}${roles.admin&&window.nasjCloud?btn('section7','حالة النظام','system',section7==='system'?'selected':''):''}${inside?`<a href="/?view=overview&hub=my">${roles.admin?'مركز التحكم':'كل أدواري'}</a>`:''}<small>${e(user.name)}</small>${btn('logout',demo.length?'تبديل الحساب':'خروج')}</div></header>`
 const url7=(club,scope=club,view='home')=>'?ops='+encodeURIComponent(club)+'&unit='+encodeURIComponent(scope)+'&view='+encodeURIComponent(view)
 function banner7(title,sub,stats){
  return `<section class="banner7">${weave}<div><small>نَسْج &nbsp; / &nbsp; ${roles.admin?'إدارة المنصة':'مساحتي'}</small><h1>${e(title)}</h1><p>${e(sub)}</p></div><div class="counts7">${stats.map(([v,l])=>'<div><strong>'+v+'</strong>'+l+'</div>').join('')}</div></section>`
@@ -474,12 +497,42 @@ function groups7(list,admin=false){
  }).join('')+'</div>'
 }
 function search7(text){return `<div class="search7"><input id="find7" type="search" placeholder="${text}" aria-label="${text}"><small hidden id="empty7">ما لقينا نتيجة بهذا الاسم.</small></div>`}
+// حالة النظام (النسخة السحابية): ما يقيسه الموقع بنفسه فقط
+const size7=n=>n>=1048576?(n/1048576).toFixed(1)+' م.ب':n>=1024?Math.round(n/1024)+' ك.ب':n+' بايت'
+const when7=t=>new Date(t*1000).toLocaleString('ar-SA-u-ca-gregory')
+async function systemPage(){
+ const shell=body=>root.innerHTML=nav7('حالة النظام')+'<main class="hub7">'+btn('section7','→ مركز التحكم','overview')+body+'</main><dialog></dialog>'
+ shell('<section class="box7" aria-busy="true">جارٍ قراءة الأرقام…</section>')
+ let s
+ try{s=await api('system')}catch(x){return section7==='system'&&shell('<section class="box7" role="alert">'+e(x.message)+' '+btn('section7','إعادة المحاولة','system')+'</section>')}
+ if(section7!=='system')return
+ const gauge=g=>'<div data-gauge="'+g.key+'">'+row('<b>'+g.label+'</b><small>'+(g.used===null?'غير متاح':(g.unit?size7(g.used)+' من '+size7(g.limit):g.used+' من '+g.limit)+' · '+g.percent+'٪')+'</small>',g.level?'<span class="tag7" role="alert">⚠ تجاوز '+g.level+'٪</span>':'<span class="tag7">ضمن الحد</span>')+'<progress max="100" value="'+(g.percent||0)+'" aria-label="'+g.label+'" style="width:100%"></progress></div>'
+ shell('<section class="box7"><h2>الأعداد</h2><div class="counts7" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr))">'+s.totals.map(([l,v])=>'<div><strong>'+v+'</strong>'+l+'</div>').join('')+'</div></section>'
+ +'<section class="box7"><h2>الحدود المجانية</h2><small>قياس الموقع نفسه، وعدّادات اليوم تُصفّر ٣ فجرًا بتوقيت الرياض.</small>'+s.gauges.map(gauge).join('')+'</section>'
+ +'<section class="box7"><h2>غير متاح من داخل الموقع</h2><p>عدد الطلبات، زمن الاستجابة، وقراءات وكتابات قاعدة البيانات تُعرض في <a href="https://dash.cloudflare.com" target="_blank" rel="noopener">لوحة Cloudflare</a>.</p></section>'
+ +'<section class="box7"><h2>الأمان والأعطال</h2>'+row('أعطال اليوم',s.errorsToday)+row('محاولات محسوبة على حد السرعة (آخر ١٠ دقائق)',s.attempts)+row('حسابات موقوفة',s.held)+row('آخر نسخة احتياطية',s.lastBackup?e(when7(s.lastBackup)):'<span class="tag7" role="alert">لم تُسجَّل بعد</span>')
+ +(s.errors.length?'<details><summary>آخر الأعطال</summary>'+s.errors.map(x=>'<p dir="ltr"><small>'+e(when7(x.ts))+' · '+e(x.route)+' · '+e(x.error)+'</small></p>').join('')+'</details>':'')+'</section>'
+ +'<section class="box7"><h2>العمليات الثقيلة</h2><p>'+(s.heavyOff?'رفع الملفات وإصدار الشهادات <b>موقوفان</b> الآن.':'رفع الملفات وإصدار الشهادات يعملان.')+'</p>'+btn('heavy7',s.heavyOff?'إعادة التشغيل':'إيقاف مؤقت',s.heavyOff?'on':'off',s.heavyOff?'primary':'')+'</section>')
+}
+async function recover7(id){
+ const who=roles.platform.accounts.find(v=>v.id===id)
+ const email=prompt('استعادة وصول «'+who.name+'». تأكدوا من هوية صاحب الحساب أولًا.\nبريد Google الجديد:');if(!email)return
+ const reason=prompt('سبب الاستعادة (يُحفظ في السجل):');if(!reason)return
+ try{const r=await api('platform',{action:'recover',id,email:email.trim(),reason})
+  show('رمز الاستعادة','<p>يظهر مرة واحدة، ويصلح ٢٤ ساعة لهذا البريد فقط. أرسلوه لصاحب الحساب: يدخل بـ Google ثم «استعادة حساب سابق».</p><p dir="ltr"><b data-code>'+e(r.code)+'</b></p>')
+ }catch(x){alert(x.message)}
+}
+async function heavy7(id){
+ if(id==='off'&&!confirm('إيقاف رفع الملفات وإصدار الشهادات لكل المستخدمين؟'))return
+ try{await api('system',{action:'heavy',off:id==='off'});await systemPage()}catch(x){alert(x.message)}
+}
 function reviewPage(){
+ if(section7==='system'&&window.nasjCloud)return systemPage()
  const p=roles.platform
  const tabs={overview:'الأندية',requests:'طلبات القيادة · '+roles.inbox.length,accounts:'الحسابات',decisions:'الرقابة على التقييم',firms:'الشركات',history:'سجل التغييرات'}
  let body=''
- if(section7==='accounts')body=search7('ابحث بالاسم أو البريد')+'<section class="box7">'+p.accounts.map(v=>`<div data-find="${e(v.name+' '+v.email)}">${row('<b>'+e(v.name)+'</b><small>'+e(v.email)+'</small>',(v.firm?'حساب شركة':btn(v.access?'fix-disable':'fix-enable',v.access?'حجب التحديات':'إتاحة التحديات',v.id))+(!v.protected&&!v.held&&!v.firm?btn('fix-company','تفعيل شركة',v.id):'')+(!v.protected?btn('fix-signout','إنهاء الجلسات',v.id)+btn(v.held?'fix-release':'fix-hold',v.held?'إعادة التفعيل':'تعليق الحساب',v.id):''))}</div>`).join('')+'</section>'
- if(section7==='firms')body=p.firms.map(f=>`<section class="box7"><div class="row spread"><h2>${e(f.name)}</h2>${btn('fix-rename','تعديل الاسم',f.user)}</div>${f.challenges.map(t=>row(e(t.title),btn(t.paused?'fix-resume':'fix-pause',t.paused?'استئناف التحدي':'إيقاف التحدي',t.id))).join('')||'لا توجد تحديات.'}</section>`).join('')||'لا توجد شركات.'
+ if(section7==='accounts')body=search7('ابحث بالاسم أو البريد')+'<section class="box7">'+p.accounts.map(v=>`<div data-find="${e(v.name+' '+v.email)}">${row('<b>'+e(v.name)+'</b><small>'+e(v.email)+'</small>',(window.nasjCloud&&!v.protected&&!v.held?btn('recover7','استعادة وصول',v.id):'')+(v.firm?'حساب شركة':window.nasjCloud?'':btn(v.access?'fix-disable':'fix-enable',v.access?'حجب التحديات':'إتاحة التحديات',v.id))+(!window.nasjCloud&&!v.protected&&!v.held&&!v.firm?btn('fix-company','تفعيل شركة',v.id):'')+(!v.protected?btn('fix-signout','إنهاء الجلسات',v.id)+btn(v.held?'fix-release':'fix-hold',v.held?'إعادة التفعيل':'تعليق الحساب',v.id):''))}</div>`).join('')+'</section>'
+ if(section7==='firms')body=p.firms.map(f=>`<section class="box7"><div class="row spread"><h2>${e(f.name)}</h2>${window.nasjCloud?'':btn('fix-rename','تعديل الاسم',f.user)}</div>${f.challenges.map(t=>row(e(t.title),btn(t.paused?'fix-resume':'fix-pause',t.paused?'استئناف التحدي':'إيقاف التحدي',t.id))).join('')||'لا توجد تحديات.'}</section>`).join('')||'لا توجد شركات.'
  if(section7==='decisions')body='<section class="box7"><h2>التسليمات ونتائج الشركات</h2>'+p.decisions.map(d=>'<details class="score9"><summary>'+e(d.title)+' · '+e(d.name)+' · '+(d.result?JSON.parse(d.result).total+' / 100':'بانتظار التقييم')+'</summary><p dir="auto">'+e(d.work)+'</p>'+(d.result?'<p>'+e(JSON.parse(d.result).note)+'</p>'+btn('fix-reopen','إعادة للشركة مع السبب',d.id):'')+d.history.map(h=>'<p>إصدار '+h.version+' · '+JSON.parse(h.result).total+' / 100 · '+e(h.reason)+'</p>').join('')+'</details>').join('')+'</section>'
  if(section7==='history')body='<section class="box7"><h2>آخر التغييرات</h2>'+p.history.map(h=>row('<b>'+e(h.actor)+'</b> · '+e(action7[h.action]||h.action)+'<small>'+e(h.target)+' · '+e(h.detail)+'</small>',e(new Date(h.stamp*1000).toLocaleString('ar-SA')))).join('')+'</section>'
  if(section7==='requests')body=accessPanel()+queue7(roles.pending)
@@ -542,6 +595,7 @@ async function gateSubmit(a,fd){
   await api('access',{...d,action:a.slice(5),rights:fd.getAll('rights'),checked:fd.has('checked')})
   dialog.close();await load();message('تم تحديث طلب القيادة');return
  }
+ if(a==='gate-google')return gate.register(d)
  const reset=a==='gate-recover',signup=a==='gate-signup'
  if(signup){const bad=window.nasjRules&&window.nasjRules.check(d);if(bad)throw new Error(bad)}
  const result=await api(reset?'recover':signup?'../signup':'login',{...d,kind:signup&&['founder','company'].includes(d.kind)?d.kind:'student'})

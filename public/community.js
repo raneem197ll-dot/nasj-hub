@@ -28,6 +28,7 @@ const nasjWait=q=>NasjH(Ua,null,NasjH(ta,null,q.error?NasjH('span',null,q.error+
 
 // ── مشاركة إنجاز موثّق: نص قابل للتعديل، ولا يُنشر شيء إلا بيدك ──
 function NasjShare({kind,itemRef,title,club,day,skill}){
+ if(window.nasjCloud)return null  // مشاركة الروابط لم تُنقل بعد
  const texts={
   ar:{task:'أنجزت «'+title+'» ضمن '+club+'، واعتُمد العمل رسميًا.'+(skill?' طوّرت فيه مهارة '+skill+'.':''),
    activity:'سعدت بحضوري «'+title+'» مع '+club+(day?' بتاريخ '+day:'')+'، وأتطلع لتبادل ما تعلمته.',
@@ -93,6 +94,7 @@ function NasjActivityForm({data,old,onDone,onCancel}){
    nasjSelect('لمن؟','audience',[['public','كل الطلاب'],['members','أعضاء النادي']],{defaultValue:v.audience||'public'})),
   nasjField('التفاصيل','details',{rows:3,maxLength:3000,defaultValue:v.details||''}),
   nasjField('سؤال في نموذج التسجيل (اختياري)','question',{maxLength:200,defaultValue:v.question||''}),
+  window.nasjCloud?nasjField('المتحدثون (اختياري، بين كل اسم فاصلة)','speakers',{maxLength:300,defaultValue:v.speakers||''}):null,
   NasjH('fieldset',{className:'flex flex-wrap gap-3'},NasjH('legend',{className:'text-sm text-ink2 mb-1'},'المجالات (للتذكير حسب الاهتمام)'),data.topics.map(t=>NasjH('label',{key:t,className:'flex items-center gap-1 text-sm'},NasjH('input',{type:'checkbox',name:'topics',value:t,defaultChecked:(v.topics||[]).includes(t)}),t))),
   nasjCheck('تذكرة دخول برمز QR','qr',{defaultChecked:!!v.qr}),
   msg,NasjH('div',{className:'flex gap-2'},NasjH('button',{className:'btn btn-primary',disabled:busy},busy?'جارٍ الحفظ…':old?'حفظ التعديل':'نشر'),nasjBtn('إلغاء',onCancel))))
@@ -169,13 +171,26 @@ function NasjNotifications(){
   nasjList(items.map(n=>nasjRow(n.id,(n.read?'':'● ')+n.title,n.body,nasjBtn('فتح',()=>open(n),{primary:!n.read,'aria-label':'فتح '+n.title}))),'لا إشعارات بعد.'))
 }
 
-function NasjClubInfo({id}){
- const c=window.nasjClubs[id]
- const part=(title,body)=>[NasjH('h3',{key:title},title),body]
+// ملف النادي: رؤية ورسالة هادئة، إنجازات على خط زمني، وهيكل الإدارة مرسومًا
+function NasjClubBody({c,done=[]}){
+ const card=(title,body)=>NasjH('section',{key:title},NasjH('h4',null,title),NasjH('p',null,body))
+ const line=[...done.map(a=>({key:a.id,title:a.title,date:nasjDay(a.day),more:''})),...[...c.activities].reverse().map(([t,d])=>({key:t,title:t,date:'',more:d}))]
+ const item=x=>NasjH('li',{key:x.key},x.more?NasjH('details',null,NasjH('summary',null,x.title),NasjH('p',null,x.more)):NasjH('div',null,x.title,NasjH('small',null,x.date)))
+ const node=([n,r],cls='')=>NasjH('div',{key:n,className:'ci-node '+cls},NasjH('b',null,n),NasjH('small',null,r))
+ const [head,...rest]=c.team,branch=rest.filter(([,r])=>r.includes('فرع')),deputies=rest.filter(([,r])=>!r.includes('فرع'))
+ const row=list=>list.length?NasjH('div',{className:'ci-row'},list.map(m=>node(m))):null
  return NasjH('div',{className:'nasj-club-info'},
-  ...part('الرؤية',NasjH('p',{key:'v'},c.vision)),...part('الرسالة',NasjH('p',{key:'m'},c.mission)),
-  ...part('أنشطة النادي',NasjH('ul',{key:'a'},c.activities.map(([t,d])=>NasjH('li',{key:t},NasjH('b',null,t),d)))),
-  ...part('إدارة النادي',NasjH('ul',{key:'t'},c.team.map(([n,r])=>NasjH('li',{key:n,className:'row'},NasjH('b',null,n),NasjH('span',null,r))))))
+  NasjH('div',{className:'ci-vm'},card('الرؤية',c.vision),card('الرسالة',c.mission)),
+  NasjH('h3',null,'إنجازات النادي'),
+  NasjH('ol',{className:'ci-line'},line.slice(0,4).map(item)),
+  line.length>4?NasjH('details',{className:'ci-more'},NasjH('summary',null,'عرض الكل ('+line.length+')'),NasjH('ol',{className:'ci-line'},line.slice(4).map(item))):null,
+  NasjH('h3',null,'هيكل الإدارة'),
+  NasjH('div',{className:'ci-org'},head?node(head,'top'):null,row(deputies),row(branch)))
+}
+function NasjClubInfo({id}){
+ const [done,setDone]=(0,Hn.useState)([])
+ ;(0,Hn.useEffect)(()=>{if(window.nasjCloud)fetch('/api/nasj/club/'+encodeURIComponent(id),{headers:{'X-Nasj':'1'}}).then(r=>r.ok?r.json():null).then(d=>d&&setDone(d.done||[])).catch(()=>{})},[id])
+ return NasjH(NasjClubBody,{c:window.nasjClubs[id],done})
 }
 
 function NasjClub(){
@@ -188,15 +203,12 @@ function NasjClub(){
  return NasjH(Ua,null,NasjH(Zi,{eyebrow:'الأندية ← الملف التعريفي',title:c.name,sub:c.about||c.university,actions:NasjH('div',{className:'flex flex-wrap gap-2'},nasjBtn('دليل الأندية',()=>nasjGo('hub=clubs')),c.member?nasjBtn('دخول النادي',()=>window.goNasj('?ops='+c.c),{primary:true}):null,c.canEdit?nasjBtn(edit?'إغلاق التعديل':'تعديل الملف',()=>setEdit(!edit)):null)}),
   msg,
   logo?NasjH('div',{className:'card card-pad mb-3',style:{display:'grid',justifyItems:'center',background:'#fff'}},NasjH('img',{src:logo,alt:'شعار '+c.name,style:{width:180,height:180,objectFit:'contain'}})):null,
-  o&&!edit?NasjH('div',{className:'grid lg:grid-cols-2 gap-3 mb-3'},
-   NasjH(lt,{title:'الرسالة'},NasjH('p',{className:'text-sm'},o.mission)),
-   NasjH(lt,{title:'إدارة النادي'},o.team.map(([n,r])=>NasjH('p',{key:n,className:'text-sm'},r+': '+n))),
-   NasjH(lt,{title:'أنشطة النادي',className:'lg:col-span-2'},o.activities.map(([t,d])=>NasjH('p',{key:t,className:'text-sm mb-2'},NasjH('b',null,t+' — '),d)))):null,
+  o&&!edit?NasjH('div',{className:'card card-pad mb-3'},NasjH(NasjClubBody,{c:o,done:c.done||[]})):null,
   edit?NasjH(lt,{title:'تعديل الملف'},NasjH('form',{className:'grid gap-3',onSubmit:e=>{e.preventDefault();send('/api/nasj/club/'+c.c,Object.fromEntries(new FormData(e.target)),'حُفظ الملف.').then(r=>r&&setEdit(false))}},
    nasjField('الأهداف','goals',{rows:3,maxLength:2000,defaultValue:p.goals}),nasjField('الرؤية','vision',{rows:2,maxLength:600,defaultValue:p.vision}),nasjField('الهيكلة (تُضاف لأقسامك المسجلة)','structure',{rows:3,maxLength:1500,defaultValue:p.structure}),nasjField('آلية التسجيل','joining',{rows:2,maxLength:1000,defaultValue:p.joining}),
    nasjField('بريد التواصل (يظهر للمسجلين)','email',{type:'email',dir:'ltr',defaultValue:p.email}),nasjField('رقم رائد النادي (اختياري، يظهر للمسجلين)','phone',{type:'tel',dir:'ltr',defaultValue:p.phone}),
    NasjH('button',{className:'btn btn-primary',disabled:busy},busy?'جارٍ الحفظ…':'حفظ'))):
-  NasjH('div',{className:'grid lg:grid-cols-2 gap-3'},text('الأهداف',p.goals),text('الرؤية',p.vision||o?.vision),
+  NasjH('div',{className:'grid lg:grid-cols-2 gap-3'},text('الأهداف',p.goals),o?null:text('الرؤية',p.vision),
    c.units.length||p.structure?NasjH(lt,{title:'الهيكلة'},c.units.map(u=>NasjH('p',{key:u,className:'text-sm'},u)),p.structure?NasjH('p',{className:'text-sm mt-2',style:{whiteSpace:'pre-wrap'}},p.structure):null):null,
    NasjH(lt,{title:'التسجيل في النادي'},p.joining?NasjH('p',{className:'text-sm mb-3',style:{whiteSpace:'pre-wrap'}},p.joining):null,
     c.member?NasjH('p',{className:'text-sm text-good'},'أنت من أعضاء النادي.'):c.asked?NasjH('p',{className:'text-sm',role:'status'},'طلب انضمامك قيد المراجعة.'):c.open?nasjBtn('طلب انضمام',()=>send('/api/nasj/do',{action:'new',club:c.c,scope:c.c,kind:'application',title:'طلب انضمام'},'أُرسل طلبك.'),{primary:true,disabled:busy}):NasjH('p',{className:'text-sm text-muted'},'التسجيل مغلق حاليًا.')),

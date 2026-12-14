@@ -126,3 +126,25 @@ html body #root .app-v2 .points-layout.op-row label{display:grid;gap:7px;min-wid
 @media(max-width:690px){#ops .line4{grid-template-columns:minmax(0,1fr) auto;gap:8px}#ops .pendingBox{padding:14px}}
 
 .box7 .head7{display:grid!important;justify-items:center;text-align:center;gap:10px}.box7 .head7 .logo7{width:132px;height:132px;object-fit:contain;background:#fff;border-radius:18px;padding:8px}
+/* مجموعات الأقسام: تُطوى فلا تزدحم القائمة */
+#ops .navFold{display:grid;gap:4px}
+#ops .navFold>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:44px;padding:0 10px;font-weight:700;font-size:13px}
+#ops .navFold>summary::-webkit-details-marker{display:none}
+#ops .navFold>summary::after{content:'+';opacity:.7}
+#ops .navFold[open]>summary::after{content:'−'}
+#ops .navFold[open]{margin-bottom:6px}
+.all7 .navFold{grid-column:1/-1;width:100%}
+.all7 .navFold[open]{grid-template-columns:1fr 1fr;gap:8px}
+.all7 .navFold>summary{grid-column:1/-1}
+.swatches{display:flex;flex-wrap:wrap;gap:8px;border:0;padding:0;margin:0}.swatches legend{margin-bottom:6px}
+.swatches label{position:relative;width:44px;height:44px;margin:0!important;display:grid;place-items:center;cursor:pointer}
+.swatches input{position:absolute;opacity:0;width:1px;height:1px}
+.swatches span{width:30px;height:30px;border-radius:50%;background:var(--pc)}
+.swatches input:checked+span{box-shadow:0 0 0 3px #1a1216,0 0 0 5px var(--pc)}
+.swatches input:focus-visible+span{outline:2px solid #fff;outline-offset:5px}
+.prog{border-inline-start:5px solid var(--pc)!important;border-radius:14px;background:linear-gradient(270deg,color-mix(in srgb,var(--pc) 14%,transparent),transparent 60%);margin-bottom:8px}
+.prog>.item{border:0!important;background:transparent!important;margin:0}.prog h2{color:var(--pc)}
+@media(max-width:760px){button,select,summary,input:not([type=checkbox]):not([type=radio]){min-height:46px!important}}
+#ops .swatches{display:flex!important;flex-wrap:wrap}
+#ops .swatches span{display:block!important;width:30px;height:30px;box-sizing:border-box}
+#ops .swatches label{display:grid!important;width:44px;height:44px}

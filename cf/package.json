@@ -1,1 +1,32 @@
-{"name":"nasj-worker","private":true,"type":"module","scripts":{"typecheck":"tsc --noEmit","test":"node test/run.mjs","dev":"wrangler dev","migrate:local":"wrangler d1 migrations apply nasj --local"},"devDependencies":{"@cloudflare/workers-types":"^5.20261210.1","esbuild":"^0.28.2","miniflare":"^4.20260730.0","typescript":"^7.0.2","wrangler":"^4.173.1"}}
+{
+  "name": "nasj-worker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node test/run.mjs",
+    "dev": "npm run build && wrangler dev",
+    "migrate:local": "wrangler d1 migrations apply DB --local",
+    "build": "node scripts/build.mjs",
+    "backup": "node scripts/backup.mjs",
+    "restore": "node scripts/restore.mjs",
+    "test:backup": "node test/backup.mjs",
+    "test:load": "node test/load.mjs",
+    "deploy:staging": "npm run build && wrangler d1 migrations apply DB --remote --env staging && wrangler deploy --env staging",
+    "deploy:production": "npm run build && wrangler d1 migrations apply DB --remote --env production && wrangler deploy --env production",
+    "invite": "node scripts/invite.mjs",
+    "test:persistence": "node test/persistence.mjs",
+    "recover": "node scripts/recover.mjs",
+    "test:certificates": "node test/certificates-load.mjs"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261210.1",
+    "esbuild": "^0.28.2",
+    "miniflare": "^4.20260730.0",
+    "typescript": "^7.0.2",
+    "wrangler": "^4.173.1"
+  },
+  "dependencies": {
+    "qrcode-generator": "^1.5.2"
+  }
+}

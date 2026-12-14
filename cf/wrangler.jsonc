@@ -1,8 +1,32 @@
-// لا يُنشر من هنا دون موافقة. database_id يُملأ بعد إنشاء القاعدة.
+// لا يُنشر من هنا دون موافقة. المعرّفات REPLACE_AFTER_CREATE تُملأ بعد إنشاء القاعدة والمخزن (DEPLOYMENT.md).
+// ثلاث بيئات منفصلة: التطوير (الأعلى، محلي)، التجربة staging، الإنتاج production.
 {
-  "name": "nasj-api",
+  "name": "nasj-dev",
   "main": "src/index.ts",
   "compatibility_date": "2026-08-01",
-  "d1_databases": [{ "binding": "DB", "database_name": "nasj", "database_id": "REPLACE_AFTER_CREATE", "migrations_dir": "migrations" }],
-  "vars": { "NASJ_URL": "http://127.0.0.1:8787", "GOOGLE_CLIENT_ID": "" }
+  // الملفات الثابتة (الواجهة) لا تمر بالـWorker، ما عدا المسارات المحمية
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/api/*", "/verify/*", "/p/*"] },
+  "d1_databases": [{ "binding": "DB", "database_name": "nasj-dev", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }],
+  "kv_namespaces": [{ "binding": "FILES", "id": "local-dev-files" }],
+  // تذكيرات الأنشطة وتنبيهات الحدود: مرة كل ساعة ضمن الخطة المجانية
+  "triggers": { "crons": ["0 * * * *"] },
+  "vars": { "NASJ_URL": "http://127.0.0.1:8787", "GOOGLE_CLIENT_ID": "" },
+  "env": {
+    "staging": {
+      "name": "nasj-staging",
+      "d1_databases": [{ "binding": "DB", "database_name": "nasj-staging", "database_id": "REPLACE_AFTER_CREATE", "migrations_dir": "migrations" }],
+      "kv_namespaces": [{ "binding": "FILES", "id": "REPLACE_AFTER_CREATE" }],
+      "triggers": { "crons": ["0 * * * *"] },
+      "vars": { "NASJ_URL": "https://nasj-staging.REPLACE_SUBDOMAIN.workers.dev", "GOOGLE_CLIENT_ID": "REPLACE_STAGING_CLIENT_ID" }
+    },
+    "production": {
+      "name": "nasj",
+      "d1_databases": [{ "binding": "DB", "database_name": "nasj", "database_id": "REPLACE_AFTER_CREATE", "migrations_dir": "migrations" }],
+      "kv_namespaces": [{ "binding": "FILES", "id": "REPLACE_AFTER_CREATE" }],
+      "triggers": { "crons": ["0 * * * *"] },
+      "vars": { "NASJ_URL": "https://nasjhub.com", "GOOGLE_CLIENT_ID": "REPLACE_PRODUCTION_CLIENT_ID" },
+      "workers_dev": false,
+      "routes": [{ "pattern": "nasjhub.com", "custom_domain": true }]
+    }
+  }
 }

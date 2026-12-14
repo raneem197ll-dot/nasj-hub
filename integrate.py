@@ -5,6 +5,8 @@ import patches,brand
 def read(k):return Path('public',k).read_text()
 def render(samples=None,sim=False):
  s=patches.apply(original)
+ assert s.count('d6();CN();')==1
+ s=s.replace('d6();CN();','d6();window.nasjSfx=zt;CN();')
  early="""<script>for(const k of['pushState','replaceState']){const f=history[k].bind(history);history[k]=(...a)=>{try{f(...a)}catch{}}}</script><script>(()=>{const q=new URLSearchParams(location.search);let t=null;try{t=localStorage.getItem('nasj2:theme')}catch{}const dark=()=>document.documentElement.dataset.theme!=='dark'&&(document.documentElement.dataset.theme='dark');dark();new MutationObserver(dark).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});window.nasjPublic=%s;if(%s){window.nasjSim=true;document.documentElement.classList.add('nasjSim','has-cal')}if(window.nasjPublic){document.documentElement.classList.add('nasjPublic');if(!window.nasjSim&&['challenges','work','projects','skills','week','events','today','achievements'].includes(q.get('view')))location.replace(location.pathname)}})()</script><style>html{color-scheme:light;background:#f7f9ff}html[data-theme=dark]{color-scheme:dark;background:#131017}</style>""" % ('false' if samples else 'true','true' if sim else 'false')
  if not samples:
   s=s.replace('localStorage','window.nasjUiStorage')

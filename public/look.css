@@ -84,7 +84,7 @@ html body #root .app-v2 header .brand-button img{width:52px!important;height:52p
 html body #root .app-v2 .solve-showcase{counter-reset:njs}
 
 /* الخيوط الملوّنة: تمتد مع الصفحة كلها */
-html body #root .app-v2 .home-landing canvas.weave-trail,html body #root .app-v2 canvas.weave-trail{display:block!important;position:fixed!important;top:84px!important;left:0!important;height:calc(100dvh - 84px)!important;width:40px!important;opacity:.85!important;z-index:2}
+html body #root .app-v2 .home-landing canvas.weave-trail,html body #root .app-v2 canvas.weave-trail{display:block!important;position:fixed!important;top:84px!important;left:0!important;height:calc(100dvh - 84px)!important;width:26px!important;opacity:.85!important;z-index:2}
 
 /* «أضف لتقويمي» */
 .nj-entry{display:flex;gap:8px;align-items:stretch}.nj-entry>button:first-child{flex:1;min-width:0}
@@ -118,7 +118,7 @@ html.nasjSim.nasjPublic.nasjPublic.nasjPublic .app-v2 header .role-picker{displa
  html body #root .app-v2 .home-entry .landing-intro{font-size:.9rem!important}
  html body #root .app-v2 .hero-cta,html body #root .app-v2 .hero-ghost{padding:11px 18px!important;font-size:.88rem!important}
  html body #root .app-v2 .editorial-head h2{font-size:1.45rem!important}
- html body #root .app-v2 .home-landing canvas.weave-trail,html body #root .app-v2 canvas.weave-trail{width:12px!important;opacity:.7!important}
+ html body #root .app-v2 .home-landing canvas.weave-trail,html body #root .app-v2 canvas.weave-trail{width:9px!important;opacity:.7!important}
  .nj-entry{flex-wrap:wrap}.nj-entry>button:first-child{flex-basis:100%}html body #root .app-v2 .day-entries .nj-entry>button.nj-addcal{padding:6px 12px!important;margin-inline-start:auto!important}
  html body #root .app-v2 header.site-header .header-inner{grid-template-rows:auto!important;grid-auto-flow:column}
  html body #root .app-v2 header.site-header .top-actions>:is(details,button,label){grid-row:1!important}
@@ -161,3 +161,121 @@ html.nasjSim body #root .app-v2 header details.hx-account>summary>b{display:grid
 /* بعد دخول حساب الشركة لا حاجة لزر «دخول»، ويبقى الشعار في المنتصف */
 html.nasjSim body #root .app-v2 header.site-header:has(.hx-account) .join-btn{display:none!important}
 @media(max-width:820px){html body #root .app-v2 .net-hero .net-layer .net-seal{display:none!important}}
+
+.nj-mgr{display:grid;gap:14px;padding-block:8px}
+.nj-mgr h1{font-size:1.7rem;margin:0}.nj-mgr h2{font-size:1.05rem;margin:0 0 10px}
+.nj-mgr-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.nj-mgr-head p{margin:0;opacity:.7;font-size:.85rem}
+.nj-mgr-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.nj-mgr-stat,.nj-mgr section{background:#1c1418;border:1px solid #35262c;border-radius:18px;padding:16px}
+.nj-mgr-stat b{display:block;font-size:2rem;color:#f7e8b2}.nj-mgr-stat span{font-size:.82rem;opacity:.75}
+.nj-mgr-grid{display:grid;grid-template-columns:3fr 2fr;gap:14px;align-items:start}
+.nj-mgr-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 0;border-top:1px solid #35262c}
+.nj-mgr-row>div{display:grid;min-width:0}.nj-mgr-row b{overflow-wrap:anywhere}.nj-mgr-row small{opacity:.7}
+.nj-mgr-num{font-size:.82rem;color:#f7e8b2}
+.nj-mgr-btn{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid #f7e8b2;background:#f7e8b2;color:#120d10;font:inherit;cursor:pointer}
+.nj-mgr-btn.ghost{background:transparent;color:inherit;border-color:#4a353d}
+.nj-mgr-btn:focus-visible{outline:2px solid #f7e8b2;outline-offset:2px}
+.nj-mgr-ask{display:flex;gap:6px}
+.nj-mgr-form{display:grid;gap:10px}.nj-mgr-form label{display:grid;gap:4px;font-size:.85rem}
+.nj-mgr-form input,.nj-mgr-form select{min-height:44px;border-radius:12px;border:1px solid #35262c;background:#120d10;color:inherit;padding:0 12px;font:inherit}
+.nj-mgr-msg{margin:0;font-size:.85rem}.nj-mgr-msg.err{color:#ff8a8a}.nj-mgr-msg.ok{color:#8fd6b4}
+@media (max-width:720px){.nj-mgr-stats{grid-template-columns:repeat(2,1fr)}.nj-mgr-grid{grid-template-columns:1fr}}
+.nj-mgr button.nj-mgr-btn{background:#f7e8b2!important;color:#120d10!important;border:1px solid #f7e8b2!important;font-weight:700}
+.nj-mgr button.nj-mgr-btn.ghost{background:transparent!important;color:#f3ecee!important;border-color:#5a424b!important;font-weight:400}
+
+/* ═════════ نسخة الجوال: أصغر وأرتب (اللابتوب لا يتأثر) ═════════ */
+@media(max-width:720px){
+ html{font-size:14px!important}
+ input,select,textarea{font-size:16px!important}
+ html body #root .app-v2 header.site-header .header-inner,html.nasjSim body #root .app-v2 header.site-header .header-inner{display:flex!important;flex-wrap:nowrap!important;align-items:center;gap:5px!important;height:54px!important;min-height:54px!important;padding:0 8px!important}
+ html body #root .app-v2 header.site-header .brand-button{flex:0 0 auto!important;gap:5px!important;margin:0 0 0 auto!important;min-width:0;padding:0!important}
+ html body #root .app-v2 header.site-header .brand-button .logo3d,html body #root .app-v2 header.site-header .brand-button .logo3d img{width:30px!important;height:30px!important}
+ html body #root .app-v2 header.site-header .brand-button .logo3d img{object-fit:contain}
+ html body #root .app-v2 header.site-header .brand-button .nj-word{display:grid!important;line-height:1.1}
+ html body #root .app-v2 header.site-header .brand-button .nj-word b{font-size:17px!important}
+ html body #root .app-v2 header.site-header .brand-button .nj-word small{display:none!important}
+ html body #root .app-v2 header.site-header .brand-button{order:-1}
+ html body #root .app-v2 header.site-header :is(.site-menu,.hx,.notification,button.open-dashboard){margin:0!important;flex:0 0 34px!important;width:34px!important;min-width:34px!important;height:34px!important;min-height:34px!important;padding:0!important}
+ html body #root .app-v2 header.site-header :is(.site-menu summary,.hx summary){width:34px!important;height:34px!important;min-height:34px!important;padding:0!important;display:grid;place-items:center}
+ html body #root .app-v2 header.site-header .notification{display:inline-grid!important;place-items:center}
+ html body #root .app-v2 header.site-header button.open-dashboard{display:inline-grid!important;place-items:center;order:3}
+ html body #root .app-v2 header.site-header button.open-dashboard>*:not(svg){display:none!important}
+ html body #root .app-v2 header.site-header :is(.icon-button,.open-dashboard) svg,html body #root .app-v2 header.site-header summary svg{width:17px!important;height:17px!important}
+ html body #root .app-v2 header.site-header .join-btn{margin:0!important;flex:0 0 auto!important;height:34px!important;min-height:34px!important;padding:0 11px!important;font-size:12.5px!important}
+ html.nasjSim body #root .app-v2 header.site-header .top-actions>.role-picker{display:inline-flex!important;flex:1 1 0!important;width:auto!important;min-width:0!important;max-width:132px!important;height:34px!important;min-height:34px!important;padding:0 6px!important;margin:0!important;order:2}
+ html.nasjSim body #root .app-v2 header.site-header .role-picker select{min-width:0!important;width:100%!important;height:32px!important;line-height:32px;font-size:12px!important;padding:0!important}
+ html.nasjSim body #root .app-v2 header.site-header .role-picker :is(.foot-avatar,.av,span:first-child:not(:only-child)){display:none!important}
+ html.nasjSim body #root .app-v2 header.site-header .role-picker:before{display:none!important}
+ html body #root .app-v2.operational:has(.sidebar nav button) header.site-header button.open-dashboard{display:none!important}
+ html body #root .app-v2 .context-strip{padding-block:4px!important;min-height:0!important;font-size:11.5px!important}
+ html body #root .app-v2 .context-strip>*:last-child:not(:first-child){display:none!important}
+
+ html body #root .app-v2 .home-entry h1{font-size:25px!important;line-height:1.45!important}
+ html body #root .app-v2 .home-entry .landing-intro{font-size:13px!important;line-height:1.8!important}
+ html body #root .app-v2 .hero-cta,html body #root .app-v2 .hero-ghost{padding:8px 14px!important;font-size:12.5px!important;min-height:38px!important}
+ html body #root .app-v2 .hero-cta svg{width:16px!important;height:16px!important}
+ html body #root .app-v2 .editorial-head h2{font-size:19px!important}
+ html.nasj-m body #root .app-v2 .sidebar nav button{min-height:50px!important;padding:5px 4px!important;gap:2px!important;font-size:10.5px!important}
+ html.nasj-m body #root .app-v2 .sidebar nav button svg{width:17px!important;height:17px!important}
+
+ .nj-mgr{gap:10px}.nj-mgr h1{font-size:20px}.nj-mgr h2{font-size:14.5px}
+ .nj-mgr-stats{gap:7px}.nj-mgr-stat,.nj-mgr section{padding:11px 12px;border-radius:14px}
+ .nj-mgr-stat{display:flex;align-items:baseline;gap:8px}.nj-mgr-stat b{font-size:20px}
+ .nj-mgr-row{padding:8px 0;flex-wrap:nowrap}.nj-mgr-num{white-space:nowrap}
+ .nj-mgr-btn{min-height:36px;padding:0 12px;font-size:12.5px!important;white-space:nowrap}
+}
+@media(max-width:720px){
+ /* على الرئيسية زر «ادخل مساحتك» موجود في الواجهة، وداخل المساحة لا حاجة لزر «دخول»: يتسع الهيدر لسطر واحد */
+ html body #root .app-v2.home-active header.site-header button.open-dashboard{display:none!important}
+ html body #root .app-v2.operational header.site-header .join-btn{display:none!important}
+ html.nasjSim body #root .app-v2.operational header.site-header .top-actions>.role-picker{max-width:150px!important}
+ html body #root .app-v2 .ad-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}
+ html body #root .app-v2 .ad-stats>button{min-height:0!important;padding:10px 12px!important;border-radius:14px!important;gap:2px!important}
+ html body #root .app-v2 .ad-stats>button svg{width:15px!important;height:15px!important}
+ html body #root .app-v2 .ad-stats>button :is(b,strong){font-size:19px!important;line-height:1.25!important}
+ html body #root .app-v2 .ad-stats>button :is(span,small){font-size:11.5px!important}
+ html.nasj-m body #root .app-v2 .sidebar nav:has(button:nth-of-type(6)){display:flex!important;gap:1px!important;padding-inline:3px!important;overflow:visible!important}
+ html.nasj-m body #root .app-v2 .sidebar nav:has(button:nth-of-type(6)) button{flex:1 1 0!important;min-width:0!important;width:auto!important;padding:5px 1px!important;font-size:9.5px!important;white-space:normal!important;line-height:1.3}
+}
+@media(max-width:720px){html.nasjSim.nasjPublic.nasjPublic.nasjPublic body #root .app-v2 header.site-header .top-actions>:is(button.notification,button.icon-button,details,label){margin-inline:0!important}}
+@media(max-width:720px){html.nasjSim.nasjPublic.nasjPublic.nasjPublic body #root .app-v2 header.site-header .top-actions>.role-picker,html.nasjSim.nasjPublic.nasjPublic.nasjPublic body #root .app-v2.operational header.site-header .top-actions>.role-picker{flex:0 1 132px!important;width:132px!important;min-width:0!important}
+ html.nasjSim.nasjPublic.nasjPublic.nasjPublic body #root .app-v2 header.site-header .role-picker select{min-width:0!important;width:100%!important;text-overflow:ellipsis}}
+@media(max-width:720px){
+ html body #root .app-v2 .arena .ar-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+ html body #root .app-v2 .arena .ar-grid>.ar-card.nj-lamped{width:auto!important;min-width:0!important;max-width:none!important;height:auto!important;min-height:0!important;padding:8px 8px 10px!important;border-radius:14px!important}
+ html body #root .app-v2 .arena .ar-grid>.ar-card.nj-lamped .ar-card-top{height:104px!important;min-height:0!important}
+ html body #root .app-v2 .arena .ar-grid>.ar-card.nj-lamped .ar-card-top img{max-width:62px!important;max-height:62px!important}
+ html body #root .app-v2 .arena .ar-grid>.ar-card.nj-lamped strong{font-size:12px!important;line-height:1.5!important}
+ html body #root .app-v2 .arena .ar-grid>.ar-card.nj-lamped .nj-bulb{height:100%!important}
+ html body #root .app-v2 .arena .ar-hero h1{font-size:21px!important}
+}
+@media(max-width:359px){html body #root .app-v2 header.site-header .hx{display:none!important}}
+
+/* ── التنقل الهادئ: تلاشٍ واحد بلا قفز ولا ميلان ── */
+html{scrollbar-gutter:stable}
+html body #root .app-v2 .main-content.page-arrival,html body #root .app-v2 .page-arrival{animation:nj-soft .24s ease-out both!important}
+html body #root .app-v2 .main-content:has(>.page-arrival){animation:none!important}
+@keyframes nj-soft{from{opacity:0}to{opacity:1}}
+html body #root .app-v2 .club-card,html body #root .app-v2 .showcase .editorial-head,html body #root .app-v2 .audience{animation:none!important}
+html body #root .app-v2 .nj-rv{transform:translateY(8px)}
+html body #root .app-v2 .nj-rv.nj-in{transform:none}
+@media(prefers-reduced-motion:reduce){html body #root .app-v2 .page-arrival{animation:none!important}}
+html body #root .app-v2 .nj-firm{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;margin-top:14px;padding:20px;border-radius:22px;border:1px solid #4a3a55;background:#1d161f}
+html body #root .app-v2 .nj-firm h3{margin:0 0 4px;font-size:22px;color:#f7e8b2}
+html body #root .app-v2 .nj-firm p{margin:0;font-size:14px;color:#cfc3d6}
+html body #root .app-v2 .nj-firm button{min-height:44px;padding:0 20px;border-radius:999px;border:1px solid #3fc9bd;background:transparent;color:#7fe3d9;font-weight:700}
+html body #root .app-v2 .nj-sample{font-weight:400;opacity:.8}
+.nj-shots{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.nj-shots button{width:96px;height:96px;padding:0;border:1px solid #4a3a55;border-radius:12px;overflow:hidden;background:none;cursor:pointer}
+.nj-shots img{width:100%;height:100%;object-fit:cover}
+dialog.nj-dialog img.nj-big{display:block;max-width:100%;max-height:70vh;margin:0 auto 12px;border-radius:12px}
+.nj-queue{display:grid;gap:8px;margin:10px 0;padding:12px;border:1px dashed #f7e8b2;border-radius:16px}
+.nj-queue h4{margin:0}
+.nj-modbar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:0 0 12px;padding:12px 16px;border-radius:16px;background:#f7e8b2;color:#1d1306}
+.nj-modbar button{min-height:44px;background:#1d1306!important;color:#f7e8b2!important;border:0;border-radius:999px;padding:0 18px}
+/* شعارات «تجمّع الأندية» تبقى داخل بطاقاتها */
+html body #root .app-v2 .club-grid .club-card.nj-lamped .club-art.club-art{width:100%!important;max-width:100%;margin-inline:0!important;box-sizing:border-box;background:none!important;border:0!important}
+html body #root .app-v2 .club-grid .club-card.nj-lamped .club-art:before,html body #root .app-v2 .club-grid .club-card.nj-lamped .club-art:after{display:none!important}
+html body #root .app-v2 .club-grid .club-card.nj-lamped{grid-template-columns:minmax(0,1fr)}
+html body #root .app-v2 .club-grid .club-card.nj-lamped>*{min-width:0;max-width:100%;box-sizing:border-box}

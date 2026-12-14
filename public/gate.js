@@ -2,11 +2,14 @@ export function portal({root,btn,e,offline=false}){
  const mark='<b class="word"><img src="'+(window.nasjMark||'')+'" width="42" height="42" alt="" style="background:#fff;border-radius:11px;padding:3px">نَسْج</b>'
  const silk=`<svg class="silk" viewBox="0 0 620 500" preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden="true"><defs><linearGradient id="thread"><stop stop-color="#ff9261"/><stop offset=".37" stop-color="#d93820"/><stop offset=".7" stop-color="#ff976d"/><stop offset="1" stop-color="#ff4925"/></linearGradient></defs>${Array.from({length:39},(_,i)=>`<path stroke="#ffce74" stroke-width="1.55" d="M-20 ${235+i*3} C190 ${480-i*2} ${160+i*5} ${-40+i*3} 395 ${120+i*4} S 590 360 690 ${75+i*4}"/>`).join('')}${Array.from({length:52},(_,i)=>`<path stroke="url(#thread)" stroke-width="2.4" d="M-30 ${48+i*4} C${228-i} ${-60+i*7} ${200+i*3} ${515-i*7} ${388+i*2} ${375-i*2} S570 ${95+i*3} 710 ${280-i*4}"/>`).join('')}</svg>`
  const frame=(html,tour=false)=>{root.innerHTML=`<main class="gate"><section class="entrance"><div class="gTop">${mark}<small>${tour?'تجربة تفاعلية':offline?'معاينة خاصة':'منصة الطلبة والأندية'}</small></div><div class="gInner">${html}</div></section><section class="fabric"><div><span>نَسْج &nbsp; / &nbsp; NASJ HUB</span><h1>من أول مشاركة<br>إلى ملف أعمالك<span>.</span></h1></div>${silk}<p>مهامك، مساهماتك وشهاداتك في مكان واحد.</p></section></main><dialog></dialog>`}
+ // النسخة السحابية: الدخول بحساب Google فقط. الخادم المحلي القديم لا يرسل googleClientId فيبقى نموذج كلمة المرور.
  function welcome(mode='login'){
+  const cloud=window.nasjSession
+  if(cloud&&'googleClientId' in cloud&&!offline)return google(cloud)
   const join=mode==='signup',reset=mode==='recover',pw=join||reset
   frame(`<h2>${reset?'استرداد الحساب':join?'حساب جديد':'أهلًا بعودتك'}</h2><p>${reset?'استخدموا الرمز المحفوظ عند إنشاء الحساب.':join?'اختاروا نوع الحساب ثم عبّوا البيانات.':'حساب واحد لكل أدوارك في الأندية.'}</p>
   ${reset?'':`<div class="gTabs">${btn('gate-login','تسجيل الدخول','',!join?'on':'')}${btn('gate-signup','حساب جديد','',join?'on':'')}</div>`}
-  <form data-form="gate-${mode}"><fieldset ${offline?'disabled':''}>${join?'<div class="gKind" role="radiogroup" aria-label="نوع الحساب"><label><input type="radio" name="kind" value="student" checked><span>طالب</span></label><label><input type="radio" name="kind" value="founder"><span>منشئ</span></label></div><label class="gInvite">رمز دعوة المنشئ<input type="password" autocomplete="off" name="invite"></label><label>الاسم الثلاثي<input name="name" autocomplete="name" required></label><label>الرقم الجامعي (اختياري)<input name="studentId" inputmode="numeric"></label>':''}
+  <form data-form="gate-${mode}"><fieldset ${offline?'disabled':''}>${join?'<div class="gKind" role="radiogroup" aria-label="نوع الحساب"><label><input type="radio" name="kind" value="student" checked><span>طالب</span></label><label><input type="radio" name="kind" value="founder"><span>منشئ</span></label></div><label class="gInvite">رمز دعوة المنشئ<input type="password" autocomplete="off" name="invite"></label><label>الاسم الثلاثي<input name="name" autocomplete="name" required></label><label class="gStudent">الرقم الجامعي (اختياري)<input name="studentId" inputmode="numeric"></label>':''}
   <label>البريد الإلكتروني<input dir="ltr" name="email" type="email" autocomplete="username" placeholder="${join?'name@gmail.com':'name@example.com'}" required></label>
   ${reset?'<label>رمز الاسترداد<input dir="ltr" name="code" autocomplete="off" required></label>':''}
   <label for="pass">${reset?'كلمة مرور جديدة':'كلمة المرور'}</label><div class="gPass"><input dir="ltr" id="pass" type="password" name="password" autocomplete="${pw?'new':'current'}-password" ${pw?'minlength="10" placeholder="١٠ أحرف على الأقل"':''} maxlength="250" required>${btn('gate-eye','إظهار')}</div>${join?'<label>تأكيد كلمة المرور<input dir="ltr" type="password" name="confirm" autocomplete="new-password" maxlength="250" required></label><ul class="gRules" aria-live="polite"></ul>':''}</fieldset>
@@ -18,6 +21,38 @@ export function portal({root,btn,e,offline=false}){
   if(pw&&!offline)rules()
   if(join&&!offline)companyKind()
  }
+ const fail=text=>{const p=root.querySelector('.gate .error');if(p)p.textContent=text}
+ function google(s){
+  frame(`<h2>أهلًا بكم</h2><p>حساب واحد لكل أدواركم في الأندية. الدخول بحساب Google، دون كلمة مرور جديدة.</p>
+  <div class="gGoogle"><slot name="gsi"></slot></div><p class="error" role="alert"></p>
+  ${s.companies?'<p class="gFirm"><b>مسؤول شركة؟</b> ادخلوا ببريد الشركة، ثم اختاروا «مسؤول شركة».</p>':''}
+  <details><summary>كيف الدخول لإدارة النادي؟</summary><p>بحساب طالب عادي، ثم من الأندية «طلب صلاحية قيادية». بعد الاعتماد تظهر الأدوار في «أعمالي».</p></details>`)
+  if(!s.googleClientId)return fail('تسجيل الدخول لم يُفعَّل بعد على هذا الموقع.')
+  const holder=root.querySelector('.gGoogle'),host=root.host
+  host?.querySelector(':scope>[slot=gsi]')?.remove()
+  const box=document.createElement('div');box.slot='gsi'
+  if(host)host.append(box);else holder.replaceChildren(box)
+  const draw=()=>{if(!holder.isConnected)return box.remove()
+   window.google.accounts.id.initialize({client_id:s.googleClientId,callback:r=>signIn(r.credential,s)})
+   window.google.accounts.id.renderButton(box,{theme:'filled_black',size:'large',shape:'pill',text:'continue_with',locale:'ar',width:Math.min(360,holder.clientWidth||320)})}
+  if(window.google?.accounts)return draw()
+  const tag=document.createElement('script');tag.src='https://accounts.google.com/gsi/client';tag.async=true;tag.onload=draw
+  tag.onerror=()=>{tag.remove();fail('تعذر تحميل دخول Google. تحققوا من الاتصال.');box.innerHTML=btn('gate-retry','إعادة المحاولة','','primary')}
+  document.head.append(tag)
+ }
+ function send(body){return fetch('/api/nasj/auth/google',{method:'POST',headers:{'Content-Type':'application/json','X-Nasj':'1'},body:JSON.stringify(body)})
+  .then(async r=>{const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.detail||'تعذر الدخول. أعيدوا المحاولة.');return d},()=>{throw Error('انقطع الاتصال. تحققوا من الشبكة ثم أعيدوا المحاولة.')})}
+ let credential=''
+ function signIn(token,s){fail('');credential=token;send({credential}).then(d=>d.needsSignup?signup(d,s):location.reload()).catch(e=>fail(e.message))}
+ function signup(info,s){
+  frame(`<h2>حساب جديد</h2><p>خطوة واحدة: أكملوا بياناتكم. <span dir="ltr" class="gMail"></span></p>
+  <form data-form="gate-google"><fieldset><div class="gKind" role="radiogroup" aria-label="نوع الحساب"><label><input type="radio" name="kind" value="student" checked><span>طالب</span></label><label><input type="radio" name="kind" value="founder"><span>منشئ</span></label>${s.companies?'<label><input type="radio" name="kind" value="company"><span>مسؤول شركة</span></label>':''}</div><div class="gCompany"><label>الشركة التي تمثلونها (اختياري)<input name="company" autocomplete="organization" maxlength="120"></label><label>المسمى الوظيفي (اختياري)<input name="title" autocomplete="organization-title" maxlength="100"></label></div><label class="gInvite">رمز دعوة المنشئ<input type="password" autocomplete="off" name="invite"></label><label>الاسم الثلاثي<input name="name" autocomplete="name" required></label><label class="gStudent">الرقم الجامعي (اختياري)<input name="studentId" maxlength="45" inputmode="numeric"></label></fieldset>
+  <p class="error" role="alert"></p><button class="primary gSubmit">إنشاء الحساب <span>←</span></button></form>
+  <details><summary>استعادة حساب سابق</summary><p>إن كان لكم حساب في نَسْج ببريد آخر، اطلبوا رمز استعادة من إدارة المنصة.</p><form data-form="gate-google"><fieldset><label>رمز الاستعادة<input dir="ltr" name="recover" autocomplete="off" required></label></fieldset><p class="error" role="alert"></p><button class="primary gSubmit">استعادة الحساب <span>←</span></button></form></details>${btn('gate-retry','استخدام حساب آخر','','gLink')}`)
+  root.querySelector('.gMail').textContent=info.email||''
+  root.querySelector('[name=name]').value=info.name||''
+ }
+ const register=fields=>send({...fields,credential}).then(()=>location.reload())
  function companyKind(){fetch('/api/nasj/session').then(r=>r.json()).then(s=>{const box=root.querySelector('.gKind');if(!s.companies||!box||box.querySelector('[value=company]'))return;box.insertAdjacentHTML('beforeend','<label><input type="radio" name="kind" value="company"><span>مسؤول شركة</span></label>');box.addEventListener('change',()=>{root.querySelector('[name=email]').placeholder=box.querySelector('[value=company]').checked?'name@company.com':'name@gmail.com'})}).catch(()=>{})}
  function rules(){const list=root.querySelector('.gRules');if(!list)return;const paint=()=>{const v=root.querySelector('#pass').value;list.replaceChildren(...window.nasjRules.pass(v).map(([l,ok])=>{const li=document.createElement('li');li.textContent=(ok?'✓ ':'○ ')+l;li.className=ok?'ok':'';return li}))};root.querySelector('#pass').addEventListener('input',paint);paint()}
  function tour(n=0){
@@ -37,5 +72,5 @@ export function portal({root,btn,e,offline=false}){
   if(a==='gate-eye'){const p=root.querySelector('#pass');p.type=p.type==='password'?'text':'password';t.textContent=p.type==='text'?'إخفاء':'إظهار';return}
   welcome(a.slice(5))
  }
- return {welcome,click}
+ return {welcome,click,register}
 }

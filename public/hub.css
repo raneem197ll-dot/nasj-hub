@@ -81,3 +81,6 @@ body:has(#ops dialog[open]){overflow:hidden!important}
  #ops .layout>div>.row>.row{gap:6px}
  #ops .layout>div>.row>.row button{font-size:12px;padding:8px}
 }
+
+/* لا تمرير أفقي للتبويبات: تلتف */
+@media(max-width:760px){#ops#ops .tabs7,#ops#ops .tabs8{flex-wrap:wrap!important;overflow:visible!important}}

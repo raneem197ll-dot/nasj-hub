@@ -99,7 +99,7 @@ function NasjDashboard(){
 
  if(tab==='achievements')return shell(back('إنجازاتي','تبقى لك حتى بعد انتهاء التكليف.'),filterBar,
   h('div',{className:'grid lg:grid-cols-2 gap-3'},
-   panel('الشهادات والوثائق','',list(certRows,'تظهر هنا شهاداتك ووثائقك المعتمدة.')),
+   panel('الشهادات والوثائق','',h('div',null,list(certRows,'تظهر هنا شهاداتك ووثائقك المعتمدة.'),window.nasjCloud&&h('a',{className:'btn',href:'/api/nasj/core/mine',target:'_blank',rel:'noopener'},'كل شهاداتي والملف المهني'))),
    panel('أعمال معتمدة',done.length+' عمل',list(done.sort((a,b)=>b.approved.localeCompare(a.approved)).map(t=>nasjRow(t.id,t.title,t.club+' · اعتُمدت '+date(t.approved),h(NasjShare,{kind:'task',itemRef:t.id,title:t.title,club:t.club,skill:t.skill}))),'لا توجد أعمال معتمدة بعد.')),
    panel('حضور موثّق',attended.length+'',list(attended.map(a=>nasjRow(a.id,a.title,a.club+' · '+date(a.day),h(NasjShare,{kind:'activity',itemRef:a.id,title:a.title,club:a.club,day:a.day}))),'يظهر هنا حضورك المسجّل في الأنشطة.')),
    panel('تكليفاتي الحالية','',list(d.clubs.filter(c=>c.roles.length&&inScope(c.c)).map(c=>nasjRow(c.c,c.roles[0].title,c.club,h(NasjShare,{kind:'role',itemRef:c.c,title:c.roles[0].title,club:c.club}))),'لا تكليفات حالية.')),
@@ -139,10 +139,10 @@ function NasjDashboard(){
     m.invited.map(i=>h('div',{key:i.id,className:'well p-3 flex items-center gap-3'},h('span',{className:'flex-1 text-sm'},'دعوة '+i.name+' بانتظار الرد'),confirmBtn('wd'+i.id,'سحب الدعوة',{action:'withdraw',id:i.id},'سُحبت الدعوة.')))):null))))
 
  if(tab==='more')return shell(back('المزيد','بقية أقسام حسابك.'),h('div',{className:'grid gap-2'},
-  [['calendar','التقويم'],['notifications','الإشعارات'+(acts.unread?' ('+acts.unread+')':'')],['achievements','إنجازاتي'],['requests','طلباتي'],['openings','الفرص القيادية'],['interests','اهتماماتي'],['support','الدعم والاقتراحات'],...(d.admin||d.clubs.some(c=>c.roles.some(r=>r.title==='قيادة النادي'))?[['inbox','المتابعة والإحصائية']]:[])].map(([k,n])=>row(k,n,'','فتح',()=>to(k))),
+  [['calendar','التقويم'],['notifications','الإشعارات'+(acts.unread?' ('+acts.unread+')':'')],['achievements','إنجازاتي'],['requests','طلباتي'],['openings','الفرص القيادية'],['interests','اهتماماتي'],['support','الدعم والاقتراحات'],...(!window.nasjCloud&&(d.admin||d.clubs.some(c=>c.roles.some(r=>r.title==='قيادة النادي')))?[['inbox','المتابعة والإحصائية']]:[])].map(([k,n])=>row(k,n,'','فتح',()=>to(k))),
   co?.visible?row('challenges','تحديات الشركات','محاولة واحدة لكل تحدٍ','فتح',()=>to('challenges')):null,
   co?.firms.length||co?.application||co?.open?row('company',co.firms.length?'مساحة الشركة':'تسجيل شركة',co.firms.length?co.firms[0].name:'لمن يمثل جهة توظيف','فتح',()=>to('company')):null,
-  row('partners','الرعايات والشراكات','نموذج للجهات الخارجية','فتح',null,'','partners.html'),
+  window.nasjCloud?null:row('partners','الرعايات والشراكات','نموذج للجهات الخارجية','فتح',null,'','partners.html'),
   row('logout','تسجيل الخروج','من هذا الجهاز','خروج',()=>nasjPost('/api/logout',{}).then(()=>location.assign('?view=overview')).catch(x=>setNote({ok:false,text:x.message})))))
 
  // ── نظرة عامة ──

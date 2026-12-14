@@ -54,8 +54,8 @@ function NasjApply({status,reload}){
  const {busy,send,msg}=useSend(reload)
  const a=status.application
  const sandbox=()=>send('/api/nasj/companies',{action:'sandbox'},'').then(r=>r&&location.reload())
- if(a&&a.state==='pending')return nxShell(nasjHead('طلب الشركة قيد المراجعة','نتحقق من بريد الممثل قبل التفعيل، ويصلك إشعار.'),msg,h_(lt,{title:a.data.company},h_('p',{className:'text-sm text-ink2 mb-3'},'يمكنك الآن تجربة المساحة ببيانات مصطنعة معزولة.'),nasjBtn('بدء التجربة',sandbox,{primary:true,disabled:busy})))
- if(status.founder)return nxShell(nasjHead('مساحة الشركات','مخفية عن المستخدمين إلى أن تفعّليها.'),msg,h_('div',{className:'nx-row'},nasjBtn('تجربة المساحة (بيانات مصطنعة)',sandbox,{primary:true,disabled:busy}),nasjBtn('إدارة الإطلاق والطلبات',()=>nasjGo('tab=companies'))))
+ if(a&&a.state==='pending')return nxShell(nasjHead('طلب الشركة قيد المراجعة','نتحقق من بريد الممثل قبل التفعيل، ويصلك إشعار.'),msg,h_(lt,{title:a.data.company},window.nasjCloud?h_('p',{className:'text-sm text-ink2'},'تفتح مساحتك بعد الموافقة.'):h_('div',null,h_('p',{className:'text-sm text-ink2 mb-3'},'يمكنك الآن تجربة المساحة ببيانات مصطنعة معزولة.'),nasjBtn('بدء التجربة',sandbox,{primary:true,disabled:busy}))))
+ if(status.founder)return nxShell(nasjHead('مساحة الشركات','مخفية عن المستخدمين إلى أن تفعّليها.'),msg,h_('div',{className:'nx-row'},nasjBtn(window.nasjCloud?'افتحي مساحة التجربة':'تجربة المساحة (بيانات مصطنعة)',sandbox,{primary:true,disabled:busy}),nasjBtn('إدارة الإطلاق والطلبات',()=>nasjGo('tab=companies'))))
  const submit=e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));send('/api/nasj/companies',{action:'apply',...f,skills:nxList(f.skills)},'وصل طلبك.')}
  return nxShell(nasjHead('تسجيل شركة','استخدم حسابًا ببريد الشركة. تراجع إدارة نسج الطلب قبل التفعيل.'),
   a&&a.state==='rejected'?h_('p',{className:'well p-3 text-sm text-warn'},'لم يُقبل طلبك السابق: '+a.note):null,msg,
@@ -83,8 +83,8 @@ function NasjSpace({status}){
   h_(current==='review'?NxSlim:Zi,{eyebrow:'مساحة الشركة · '+head.roleName,title:head.name,actions:h_('div',{className:'nx-row'},
    status.firms.length>1?nxPick('الشركة',at.firm,v=>{const next={...at,firm:v,s:'dashboard',id:'',entry:''};setAt(next)},status.firms.map(f=>[f.firm,f.name])):null,
    nasjBtn('بحث وأوامر (Ctrl+K)',()=>setPalette(true)),nasjBtn('العودة للوحتي',()=>nasjGo('')))}),
-  head.sandbox&&current!=='review'?h_('div',{className:'well p-3 nx-row text-sm',role:'note'},h_('strong',{style:{flex:1}},'تجربة معزولة ببيانات مصطنعة. لا يراها أي طالب.'),
-   nxPick('جرّبي بدور',head.role,v=>nasjPost(NX,{firm:at.firm,action:'prefs',as_role:v}).then(()=>location.reload()),Object.entries(head.roles)),
+  head.sandbox&&current!=='review'?h_('div',{className:'well p-3 nx-row text-sm',role:'note'},h_('strong',{style:{flex:1}},window.nasjCloud?'مساحة تجربة خاصة بك. لا يراها غيرك.':'تجربة معزولة ببيانات مصطنعة. لا يراها أي طالب.'),
+   window.nasjCloud?null:nxPick('جرّبي بدور',head.role,v=>nasjPost(NX,{firm:at.firm,action:'prefs',as_role:v}).then(()=>location.reload()),Object.entries(head.roles)),
    nasjBtn('صفحة الطالب',()=>nasjGo('tab=challenges'))):null,
   h_('nav',{className:'nx-nav','aria-label':'أقسام الشركة'},sections.map(([s,n])=>nasjBtn(n,()=>go(s),{key:s,primary:current===s||current==='builder'&&s==='challenges','aria-current':current===s?'page':undefined}))),
   h_(Section,{key:current+at.firm+at.id,at,go,head,drill}),
@@ -150,6 +150,22 @@ const nxFromRubric=r=>r.map(x=>Array.isArray(x)?{name:x[0],weight:x[1],levels:[]
 const nxFromView=c=>({...nxBlank(),title:c.title,details:c.details,deliver:c.deliver||'',types:c.types,skills:c.skills.join('، '),level:c.level||'',effort:c.effort||'',mode:c.mode,answer:c.answer||'',rubric:c.rubric.map((x,i)=>({name:x[0],weight:x[1],levels:(c.levels||[])[i]||[]})),pass_mark:c.pass_mark,blind:c.blind,approval:!!c.approval,autoassign:!!c.autoassign,due:c.due,publish_at:c.publish_at||''})
 // مسودات وقوالب النسخة السابقة (مهارة واحدة ومعايير كأزواج) تُفتح كما هي.
 const nxDraft=d=>({...nxBlank(),...d,skills:d.skills??d.skill??'',mode:d.mode||(d.auto?'auto':'manual'),types:Array.isArray(d.types)?d.types:['text'],rubric:Array.isArray(d.rubric)&&d.rubric.length?nxFromRubric(d.rubric):nxBlank().rubric})
+// النسخة السحابية: التقرير يُبنى ملفًا داخل المتصفح
+async function nxExport(d,wanted,fmt){
+ try{
+  const [m,{save}]=await Promise.all([import('/sheet.js'),import('/pdf.js')])
+  const all={metrics:{name:'المؤشرات',header:['المؤشر','القيمة','طريقة الحساب'],rows:d.metrics.map(x=>[x.label,x.value,x.formula])},
+   challenges:{name:'التحديات',header:['التحدي','المشاركات','المقيّمة'],rows:d.challenges.map(c=>[c.title,c.entries,c.evaluated])},
+   skills:{name:'المهارات',header:['المهارة','العينة','المتوسط'],rows:d.skills.map(k=>[k.skill,k.n,k.enough?k.mean:'العينة غير كافية'])},
+   outcomes:{name:'مخرجات التعاون',header:['المخرج'],rows:d.outcomes.map(o=>[o])}}
+  const sheets=wanted.map(k=>all[k]).filter(Boolean)
+  if(!sheets.length)return alert('اختاروا قسمًا واحدًا على الأقل.')
+  const title='تقرير الأثر · '+d.company.name+' · '+d.period,name='nasj-impact-'+d.period
+  if(fmt==='xlsx')return save(m.xlsx(sheets),name+'.xlsx')
+  const rows=sheets.flatMap(x=>x.rows.map(r=>[x.name,r[0],r[1]??'',r[2]??'']))
+  save(await m.pdfTable(title,['القسم','البند','القيمة','التفصيل'],rows),name+'.pdf')
+ }catch(e){alert(e.message||'تعذر تجهيز الملف')}
+}
 function NxBuilder({at,go,head}){
  const copy=at.id.startsWith('copy:')?at.id.slice(5):'',draftKey=at.id.startsWith('draft-')?at.id:'',editing=at.id&&!copy&&!draftKey?at.id:''
  const q=useNasj(nxUrl(at,'builder',editing?'&id='+editing:''))
@@ -182,7 +198,7 @@ function NxWizard({at,go,head,data,copy,draftKey,editing}){
   ()=>h_('div',{className:'nx'},
    editing?null:h_(lt,{title:'ابدأ من'},h_('div',{className:'nx-two'},
     h_('div',{className:'grid gap-2'},nxPick('قالب القطاع',tpl,setTpl,Object.entries(data.templates).map(([k,t])=>[k,t.name])),h_('div',{className:'nx-row'},nasjBtn('تطبيق القالب',template),
-      h_('label',{className:'btn'},'استيراد ملف',h_('input',{type:'file',accept:'.txt,.md,.docx,.pdf,.csv,.xlsx,.pptx',onChange:importFile,style:{position:'absolute',width:1,height:1,opacity:0}}))),
+      h_('label',{className:'btn'},'استيراد ملف',h_('input',{type:'file',accept:window.nasjCloud?'.txt,.md,.csv':'.txt,.md,.docx,.pdf,.csv,.xlsx,.pptx',onChange:importFile,style:{position:'absolute',width:1,height:1,opacity:0}}))),
      data.previous.length?nxPick('أو انسخ تحديًا سابقًا','',v=>v&&nasjGet(nxUrl(at,'copy','&id='+v)).then(r=>merge({...nxFromView(r.data),due:'',publish_at:''})),[['','—'],...data.previous.map(p=>[p.id,p.title])]):null),
     h_('div',{className:'grid gap-2'},nxArea('صف المشكلة بجملتين لصياغة مسودة',brief,setBrief,{rows:3}),h_('div',{className:'nx-row'},nasjBtn('صياغة مسودة',assist,{disabled:busy||brief.trim().length<5})),h_('p',{className:'text-xs text-muted'},'صياغة بقواعد محلية من القالب، لا نموذج ذكاء اصطناعي. راجعها.')))),
    nxArea('عنوان التحدي',f.title,v=>set('title',v),{maxLength:120}),nxArea('الوصف: السياق والمشكلة والقيود',f.details,v=>set('details',v),{rows:7,maxLength:5000}),nxArea('المخرجات المطلوبة (سطر لكل مخرج)',f.deliver,v=>set('deliver',v),{rows:4,maxLength:1500})),
@@ -362,7 +378,7 @@ function NxReports({at,head}){
  const q=useNasj(nxUrl(at,'reports','&period='+period)),{send,msg}=useSend(()=>q.load())
  if(!q.data)return nxWait(q)
  const d=q.data.data,wanted=Object.keys(d.sections).filter(k=>!off.includes(k))
- const file=fmt=>h_('a',{className:'btn'+(fmt==='pdf'?' btn-primary':''),href:NX+'/report.'+fmt+'?'+new URLSearchParams({firm:at.firm,period,sections:wanted.join(',')}),download:true},fmt==='pdf'?'تنزيل PDF':'تنزيل Excel')
+ const file=fmt=>window.nasjCloud?h_('button',{type:'button',className:'btn'+(fmt==='pdf'?' btn-primary':''),onClick:()=>nxExport(d,wanted,fmt)},fmt==='pdf'?'تنزيل PDF':'تنزيل Excel'):h_('a',{className:'btn'+(fmt==='pdf'?' btn-primary':''),href:NX+'/report.'+fmt+'?'+new URLSearchParams({firm:at.firm,period,sections:wanted.join(',')}),download:true},fmt==='pdf'?'تنزيل PDF':'تنزيل Excel')
  return h_('div',{className:'nx'},msg,
   h_('div',{className:'nx-row'},nxPick('الفترة',period,setPeriod,periods),h_('fieldset',{className:'nx-row'},h_('legend',{className:'text-xs text-muted'},'أقسام التقرير'),Object.entries(d.sections).map(([k,n])=>h_('span',{key:k},nxTick(n,!off.includes(k),v=>setOff(v?off.filter(x=>x!==k):[...off,k]))))),file('pdf'),file('xlsx')),
   h_('p',{className:'text-xs text-muted'},'تصدير PowerPoint غير متاح في هذه النسخة.'),
@@ -418,10 +434,10 @@ function NxTake({c,reload}){
  const {busy,send,msg}=useSend(reload),twice=nxTwice()
  const set=(k,v)=>setF(o=>{const n={...o,[k]:v};nxStore.set(draft,{...n,terms:false});return n})
  const e=c.entry,open=!e&&c.phase==='active'
- const upload=ev=>{const file=ev.target.files[0];ev.target.value='';if(!file)return;if(file.size>6e6)return setNote('الحجم الأقصى ٦ ميجابايت.');const fd=new FormData();fd.append('file',file);setUp(true);setNote('');fetch('/api/nasj/challenges/'+c.id+'/file',{method:'POST',headers:{'X-Nasj':'1'},body:fd}).then(async r=>{const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.detail||'تعذّر الرفع.');reload()}).catch(x=>setNote(x.message)).finally(()=>setUp(false))}
+ const upload=ev=>{const file=ev.target.files[0];ev.target.value='';if(!file)return;if(file.size>(window.nasjCloud?5*1048576:6e6))return setNote(window.nasjCloud?'الحجم الأقصى ٥ ميجابايت.':'الحجم الأقصى ٦ ميجابايت.');const fd=new FormData();fd.append('file',file);setUp(true);setNote('');fetch('/api/nasj/challenges/'+c.id+'/file',{method:'POST',headers:{'X-Nasj':'1'},body:fd}).then(async r=>{const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.detail||'تعذّر الرفع.');reload()}).catch(x=>setNote(x.message)).finally(()=>setUp(false))}
  const submit=()=>send('/api/nasj/challenges',{action:'submit',id:c.id,work:f.work,links:nxList(f.links),files:c.drafts.map(x=>x.id),terms:f.terms},'وصلت مشاركتك.').then(r=>r&&nxStore.set(draft,null))
  const post=(body,done)=>send('/api/nasj/challenges',{id:e.id,...body},done)
- return nxShell(h_(Zi,{eyebrow:'تحديات الشركات ← '+c.firm,title:c.title,sub:c.sandbox?'تجربة ببيانات مصطنعة. لا تُحتسب من فرصك.':c.phaseName+' · يغلق '+c.due,actions:h_('div',{className:'nx-row'},nasjBtn('كل التحديات',()=>nasjGo('tab=challenges')))}),
+ return nxShell(h_(Zi,{eyebrow:'تحديات الشركات ← '+c.firm,title:c.title,sub:c.sandbox?(window.nasjCloud?'تحدي تجربة. لا يُحتسب من فرصك.':'تجربة ببيانات مصطنعة. لا تُحتسب من فرصك.'):c.phaseName+' · يغلق '+c.due,actions:h_('div',{className:'nx-row'},nasjBtn('كل التحديات',()=>nasjGo('tab=challenges')))}),
   h_('div',{className:'nx-two'},
    h_('div',{className:'nx'},h_(lt,{title:'المشكلة'},h_('p',{className:'text-sm nx-pre'},c.details),c.deliver?h_('p',{className:'text-sm nx-pre mt-3'},'المطلوب:\n'+c.deliver):null,h_('p',{className:'text-xs text-muted mt-3'},[c.skills.join('، '),c.level,c.effort,c.types.map(t=>c.typeNames[t]).join('، ')].filter(Boolean).join(' · '))),
     h_(lt,{title:'كيف ستُقيَّم',right:'اجتياز '+c.pass_mark},c.rubric.map(([n,w],i)=>h_('div',{key:n,className:'mb-2'},h_('p',{className:'text-sm font-semibold'},n+' · '+w),c.levels[i]?.length?h_('p',{className:'text-xs text-muted'},c.levels[i].map(l=>l.label+' '+l.points).join(' · ')):null)),h_('p',{className:'text-xs text-muted'},[c.blind?'هويتك مخفية عن المقيّم حتى الاعتماد.':'',c.mode==='auto'?'يُصحَّح آليًا بمطابقة نصية.':'يقيّمه موظفو الشركة.'].join(' ')))),
@@ -429,7 +445,7 @@ function NxTake({c,reload}){
     open?h_(lt,{title:'مشاركتك',right:c.sandbox?'':'بقي '+c.left+' من ٣'},h_('div',{className:'nx'},
      nxArea('الإجابة',f.work,v=>set('work',v),{rows:8,maxLength:15000}),
      c.types.some(t=>t!=='text'&&t!=='link')?h_('div',{className:'grid gap-2'},c.drafts.map(x=>h_('div',{key:x.id,className:'well p-2 nx-row text-sm'},h_('span',{style:{flex:1,overflowWrap:'anywhere'}},x.name),nasjBtn('إزالة',()=>send('/api/nasj/challenges',{action:'discard-file',id:x.id})))),
-      h_('label',{className:'grid gap-1 text-sm'},h_('span',{className:'text-ink2'},up?'جارٍ الرفع…':'إرفاق ملف (حتى ٥ ملفات، ٦ ميجابايت)'),h_('input',{type:'file',disabled:up||c.drafts.length>=5,onChange:upload}))):null,
+      h_('label',{className:'grid gap-1 text-sm'},h_('span',{className:'text-ink2'},up?'جارٍ الرفع…':window.nasjCloud?'إرفاق ملف (حتى ٥ ملفات، ٥ ميجابايت للملف)':'إرفاق ملف (حتى ٥ ملفات، ٦ ميجابايت)'),h_('input',{type:'file',disabled:up||c.drafts.length>=5,onChange:upload}))):null,
      c.types.some(t=>t!=='text')?nxArea('روابط https (سطر لكل رابط)',f.links,v=>set('links',v),{rows:2,dir:'ltr'}):null,
      nxTick(c.terms,f.terms,v=>set('terms',v)),
      h_('p',{className:'text-xs text-muted'},'محاولة واحدة فقط. لا يمكن التعديل بعد الإرسال. النص محفوظ على جهازك أثناء الكتابة.'),
@@ -454,7 +470,7 @@ function NasjCompaniesAdmin(){
  const sandbox=reset=>act({action:'sandbox',reset},'جاهزة.').then(r=>r&&nasjGo('tab=company&firm='+encodeURIComponent(r.firm)))
  return nxShell(nasjHead('الشركات والتحديات',d.open?'ظاهرة للمستخدمين.':'مخفية عن المستخدمين. تراها وتجرّبينها أنت فقط.'),msg,
   h_('div',{className:'nx-two'},
-   h_(lt,{title:'تجربتك قبل الإطلاق'},h_('p',{className:'text-sm text-ink2 mb-3'},'شركة وطلاب ومشاركات مصطنعة، تشمل التقييم والتوزيع والتقارير. بدّلي الدور من أعلى المساحة.'),h_('div',{className:'nx-row'},d.sandbox?nasjBtn('فتح التجربة',()=>sandbox(false),{primary:true}):nasjBtn('إنشاء التجربة',()=>sandbox(false),{primary:true,disabled:busy}),d.sandbox?twice('reset','إعادة ضبط البيانات',()=>sandbox(true),{disabled:busy}):null,nasjBtn('صفحة الطالب',()=>nasjGo('tab=challenges')))),
+   window.nasjCloud?h_(lt,{title:'تجربتك قبل الإطلاق'},h_('p',{className:'text-sm text-ink2 mb-3'},'مساحة شركة خاصة بك: انشري تحديًا، وشاركي فيه بحسابك، ثم قيّميه. لا يراها غيرك ولا تُنشأ بيانات مصطنعة.'),h_('div',{className:'nx-row'},nasjBtn(d.sandbox?'فتح المساحة':'إنشاء المساحة',()=>sandbox(false),{primary:true,disabled:busy}),d.sandbox?twice('reset','حذف محتوى التجربة',()=>sandbox(true),{disabled:busy}):null,nasjBtn('صفحة الطالب',()=>nasjGo('tab=challenges')))):h_(lt,{title:'تجربتك قبل الإطلاق'},h_('p',{className:'text-sm text-ink2 mb-3'},'شركة وطلاب ومشاركات مصطنعة، تشمل التقييم والتوزيع والتقارير. بدّلي الدور من أعلى المساحة.'),h_('div',{className:'nx-row'},d.sandbox?nasjBtn('فتح التجربة',()=>sandbox(false),{primary:true}):nasjBtn('إنشاء التجربة',()=>sandbox(false),{primary:true,disabled:busy}),d.sandbox?twice('reset','إعادة ضبط البيانات',()=>sandbox(true),{disabled:busy}):null,nasjBtn('صفحة الطالب',()=>nasjGo('tab=challenges')))),
    h_(lt,{title:'الإطلاق',right:d.open?'مفعّلة':'مغلقة'},h_('p',{className:'text-sm text-ink2 mb-3'},'يؤثر على هذه النسخة من الموقع فقط. التفعيل يُظهر التحديات للطلاب ويفتح تسجيل الشركات.'),twice('toggle',d.open?'إخفاء الشركات':'تفعيل للمستخدمين',()=>act({action:'toggle',open:!d.open},d.open?'أُخفيت.':'فُعّلت.'),{disabled:busy}))),
   h_(lt,{title:'طلبات التسجيل',right:String(d.applications.filter(a=>a.state==='pending').length)},d.applications.length?h_('div',{className:'grid gap-2'},d.applications.map(a=>h_('div',{key:a.id,className:'well p-3 grid gap-2'},
     h_('strong',{className:'text-sm'},a.data.company+' · '+a.data.sector),h_('p',{className:'text-xs text-muted',style:{overflowWrap:'anywhere'}},[a.data.rep,a.data.title,a.email,a.data.website].filter(Boolean).join(' · ')),
