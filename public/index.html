@@ -1012,6 +1012,17 @@ html body #ops .banner7 div:not(#_d){border:0!important;outline:0!important;back
 @media(max-width:760px){html.nasjSim.nj-on-dash body:not(:has(.context-strip)) .main-content:not(#_d){padding-top:52px!important}
 html body #ops .banner7:not(#_d):not(#_e){border:0!important;outline:0!important;box-shadow:none!important}
 html body #ops .banner7:not(#_d)::before,html body #ops .banner7:not(#_d)::after{display:none!important}}
+/* نسب التسليم: شريط هادئ بدل الحلقة الحمراء فوق الكلام */
+html body .app-v2 .op-rings:not(#_d):not(#_e){display:grid!important;grid-template-columns:1fr!important;gap:16px!important;text-align:start!important}
+html body .app-v2 .dash-ring:not(#_d):not(#_e){display:flex!important;flex-direction:row!important;flex-wrap:wrap;align-items:baseline;justify-content:space-between;width:100%!important;height:auto!important;min-height:0!important;aspect-ratio:auto!important;margin:0!important;padding:0!important;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;gap:6px 10px;animation:none!important}
+html body .app-v2 .dash-ring:not(#_d):not(#_e)::before{display:none!important}
+html body .app-v2 .dash-ring:not(#_d):not(#_e) small{order:1;position:static!important;margin:0!important;font-size:.85rem!important;line-height:1.6;color:#f3ecee!important;opacity:1!important;max-width:none!important}
+html body .app-v2 .dash-ring:not(#_d):not(#_e) strong{order:2;position:static!important;margin:0!important;font-size:1rem!important;line-height:1.4;color:#eeddab!important}
+html body .app-v2 .dash-ring:not(#_d):not(#_e)::after{content:""!important;display:block!important;order:3;position:static!important;flex:0 0 100%;width:100%!important;height:6px!important;inset:auto!important;border:0!important;border-radius:99px!important;background:linear-gradient(to left,#eeddab var(--progress),#35292e var(--progress))!important}
+html body .app-v2 .op-rings:not(#_d)>div>small:not(#_e){margin-top:4px!important;font-size:.72rem!important;color:#a99da2!important;opacity:1!important}
+html body .app-v2 .op-proj .op-bar:not(#_d):not(#_e){display:block!important;height:6px!important;min-height:6px!important;flex:0 0 6px!important;margin:8px 0!important;background:#35292e!important;border:0!important;border-radius:99px!important;overflow:hidden}
+html body .app-v2 .op-proj .op-bar>i:not(#_d):not(#_e){display:block!important;height:100%!important;background:#eeddab!important;border-radius:99px!important}
+html body .app-v2 .op-tag:not(#_d):not(#_e){background:none!important;border:1px solid #4a3d40!important;color:#cdbfc3!important;box-shadow:none!important}
 /* قائمة الحساب كانت تنقص داخل الهيدر */
 html body #root#root .app-v2 header.site-header .header-inner:has(details.acct[open]):not(#_d){overflow:visible!important}
 /* هيدر الجوال: ثابت بلا رجّة، وأزرار بمقاس وترتيب واحد */
