@@ -6,7 +6,7 @@ let html = readFileSync(src, 'utf8')
 if (!html.includes(from)) throw new Error('سياسة المحتوى تغيّرت في الواجهة. راجعوا scripts/build.mjs')
 html = html.replace(from, "connect-src 'self' https://accounts.google.com/gsi/; frame-src 'self' blob: https://accounts.google.com/gsi/; form-action 'self'; object-src 'none'; base-uri 'self'")
 // علامة النسخة السحابية: تُظهر ما نُقل وتنبّه على ما لم يُنقل
-html = html.replace('<head>', '<head><script>window.nasjCloud=true</script><script type="module" src="/notice.js"></script>')
+html = html.replace('<head>', '<head><meta charset="utf-8"><script>window.nasjCloud=true</script><script type="module" src="/notice.js"></script>')
 mkdirSync(out, { recursive: true })
 // خطوط الهوية نفسها لصفحة مركز المؤسسة
 writeFileSync(new URL('fonts.css', out), (html.match(/@font-face\{font-family:"(Reem Kufi|Almarai)"[^}]*\}/g) ?? []).join('\n'))
