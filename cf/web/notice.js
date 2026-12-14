@@ -19,6 +19,12 @@ fetch('/api/announcements', { cache: 'no-store' }).then(r => r.json()).then(d =>
   close.onclick = () => bar.remove()
   bar.append(close); document.body.prepend(bar)
 }).catch(() => {})
+// تعريف أول دخول: مرة واحدة لكل حساب
+fetch('/api/nasj/session', { cache: 'no-store' }).then(r => r.json()).then(async s => {
+  if (!s.welcome) return
+  const { welcome } = await import('./welcome.js')
+  welcome(() => fetch('/api/nasj/welcomed', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Nasj': '1' }, body: '{}' }).catch(() => {}))
+}).catch(() => {})
 // زر مركز المؤسسة للحسابات الإدارية فقط. الصلاحية تُفحص في الخادم عند كل طلب
 fetch('/api/nasj/session', { cache: 'no-store' }).then(r => r.json()).then(s => {
   if (!s.admin) return

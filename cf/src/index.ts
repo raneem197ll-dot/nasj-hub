@@ -81,7 +81,7 @@ async function route(req: Request, env: Env): Promise<Response> {
     const current = await maybe(env, req)
     const out: any = await portal.session(env, current)
     out.hackathons = (await config.read(env)).features.hackathons.on
-    if (current) { await events.active(env, current.id); out.admin = !!(await admin.who(env, current)) }
+    if (current) { await events.active(env, current.id); out.admin = !!(await admin.who(env, current)); out.welcome = !!(await one(env.DB, 'SELECT 1 FROM users WHERE id=? AND welcomed IS NULL', current.id)) }
     return json(out)
   }
   if (get && path === '/api/announcements') { const c = await config.read(env); return json({ items: c.notice ? [{ title: c.notice, body: '' }] : [], notice: c.notice, maintenance: c.maintenance }) }
@@ -100,6 +100,7 @@ async function route(req: Request, env: Env): Promise<Response> {
     return json(await events.beacon(env, req, await body(req)))
   }
   const u = await who(env, req)
+  if (!get && path === P + '/welcomed') { await run(env.DB, 'UPDATE users SET welcomed=1 WHERE id=?', u.id); return json({ ok: true }) }
   await gate(env, req, u, path, get)
   if (path === P + '/hackathons') {
     if (!get) return json(await hack.change(env, u, await body(req)))

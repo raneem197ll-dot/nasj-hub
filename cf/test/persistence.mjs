@@ -72,7 +72,7 @@ await step('الترقية لا تمس الحسابات: بيانات على ا�
   await db.prepare("INSERT INTO identities VALUES('sub-old','old1')").run()
   const before = await db.prepare('SELECT * FROM users').all()
   await migration(all.at(-1))
-  assert.deepEqual((await db.prepare('SELECT * FROM users').all()).results, before.results.map(r => ({ ...r, phone: null })))
+  assert.deepEqual((await db.prepare('SELECT * FROM users').all()).results, before.results.map(r => ({ ...r, welcomed: null })))
   const d = new Device(); assert.equal((await d.login('sub-old', 'old@gmail.com', 'x')).status, 200); assert.equal(await d.id(), 'old1')
 })
 await step('لا migration تحذف بيانات', async () => {
