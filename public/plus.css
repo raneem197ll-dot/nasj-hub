@@ -501,6 +501,45 @@ html body #root#root .app-v2 .nj-hch li .nj-tags:not(#_d){gap:3px!important;marg
 html body #root#root .app-v2 .nj-hch li .nj-tags i:not(#_d){font-size:.5rem!important;padding:0 5px!important;line-height:1.8}
 html body #root#root .app-v2 .nj-hch li em:not(#_d){font-size:.52rem!important;margin-top:auto}
 }
+/* دليل الأندية على الجوال: البحث والأندية أولًا */
+@media(max-width:760px){
+html body #ops .top7 :is(.brand7,span,small,button[data-a=logout]):not(#_d),html body #ops .top7 button.nj-x:not(#_d){display:none!important}
+html body #ops .top7:not(#_d){padding:0 4%!important;background:none!important;border:0!important;min-height:0}
+html body #ops .top7:not(:has(a)):not(#_d){display:none!important}
+html body #ops .hub7:not(#_d){padding-top:8px!important}
+html body #ops .banner7:not(#_d){padding:6px 2px 10px!important;background:none!important;box-shadow:none!important;border-radius:0!important;min-height:0!important;gap:0}
+html body #ops .banner7 :is(.counts7,svg,small):not(#_d){display:none!important}
+html body #ops .banner7 h1:not(#_d){font-size:1.35rem!important;margin:0!important;color:#f3ecee!important}
+html body #ops .banner7 p:not(#_d){font-size:.78rem!important;margin:2px 0 0!important;color:#a99da2!important}
+html body #ops .tabs7:not(#_d){margin:0 0 12px!important;align-items:center}
+html body #ops .tabs7 button:not(#_d){min-height:44px}
+html body #ops .tabs7 button.primary:not(#_d){background:none!important;border:1px solid #5a3f47!important;color:#eeddab!important;font-size:.74rem!important;padding:0 14px!important;border-radius:999px!important;min-height:40px}
+html body #ops :is(input,select):not([type=checkbox]):not([type=radio]):not(#_d){min-height:44px}
+}
+/* الرئيسية على الجوال أقصر وأرتب */
+@media(max-width:640px){
+html body .nj-spaces .nj-space:not(#_d):not(#_e){padding:10px 4px!important;min-height:64px}
+html body .nj-spaces .nj-space b:not(#_d):not(#_e){font-size:.76rem!important;line-height:1.5}
+html body .nj-spaces .nj-space small:not(#_d):not(#_e){font-size:.64rem!important;line-height:1.6;color:#a99da2!important}
+html body .clubs-showcase .club-grid:not(#_d):not(#_e){display:flex!important;flex-wrap:wrap;justify-content:center;gap:8px!important}
+html body .clubs-showcase .club-grid>.club-card:not(#_d):not(#_e){flex:0 0 calc((100% - 16px)/3)!important;width:calc((100% - 16px)/3)!important;min-width:0!important;min-height:0!important;height:auto!important;margin:0!important;padding-bottom:10px!important}
+html body .clubs-showcase .club-card .club-art:not(#_d):not(#_e){height:84px!important;min-height:0!important}
+html body .clubs-showcase .club-card .club-art:not(#_d):not(#_e){display:grid!important;place-items:center;overflow:visible}
+html body .clubs-showcase .club-card .club-object:not(#_d):not(#_e){display:grid!important;place-items:center;position:static!important;transform:none!important;width:56px!important;height:56px!important;margin:0!important;animation:none!important}
+html body .clubs-showcase .club-card .club-object img:not(#_d):not(#_e):not(#_f){width:56px!important;height:56px!important;max-width:56px!important;object-fit:contain;transform:none!important}
+html body footer:not(#_d):not(#_e){padding-block:14px!important}
+html body footer :is(a,li):not(#_d):not(#_e){min-height:0!important}
+html body footer a:not(#_d):not(#_e){padding-block:5px!important;margin:0!important;display:inline-block}
+html body .clubs-showcase .club-card .club-content :is(small,.badge):not(#_d):not(#_e){display:none!important}
+html body .clubs-showcase .club-card strong:not(#_d):not(#_e){font-size:.66rem!important;line-height:1.5}
+html body .day-agenda>li:not(.is-free):not(.tlm)~li:not(.is-free)~li:not(#_d){display:none!important}
+html body .day-agenda:not(#_d)::after{content:"بقية الأسبوع في «التقويم الكامل»";display:block;text-align:center;font-size:.72rem;color:#a99da2;padding:6px 0}
+}
+@media(max-width:760px){html body button.nj-demo:not(#_d):not(#_e){position:absolute!important;top:62px!important;bottom:auto!important;right:8px!important;left:auto!important;min-height:36px!important;padding:4px 12px!important;font-size:.7rem!important;z-index:30!important}
+html body #ops .banner7 div:not(#_d){border:0!important;outline:0!important;background:none!important;padding:0!important}}
+@media(max-width:760px){html.nasjSim.nj-on-dash body:not(:has(.context-strip)) .main-content:not(#_d){padding-top:52px!important}
+html body #ops .banner7:not(#_d):not(#_e){border:0!important;outline:0!important;box-shadow:none!important}
+html body #ops .banner7:not(#_d)::before,html body #ops .banner7:not(#_d)::after{display:none!important}}
 /* قائمة الحساب كانت تنقص داخل الهيدر */
 html body #root#root .app-v2 header.site-header .header-inner:has(details.acct[open]):not(#_d){overflow:visible!important}
 /* هيدر الجوال: ثابت بلا رجّة، وأزرار بمقاس وترتيب واحد */

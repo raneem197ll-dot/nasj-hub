@@ -33,9 +33,9 @@ function NasjDashboard(){
   root.classList.toggle('has-cal',!!d&&(d.meetings.length>0||d.tasks.some(t=>t.due)||!!acts?.items.some(a=>a.mine)))
   root.classList.toggle('has-ach',!!d&&(d.certificates.length+d.documents.length+d.ended.length+(acts?.attended.length||0)>0||d.tasks.some(t=>t.state==='approved')))
   root.classList.toggle('has-req',!!d&&!!p&&(d.requests.length+p.invitations.length+p.manage.length>0))
-  if(!home())return
-  const on={calendar:'week',activities:'discover',activity:'discover',checkin:'discover',interests:'discover',notifications:'adm-ann',achievements:'achievements',requests:'requests',more:'help',support:'help',inbox:'help',openings:'clubs',club:'clubs'}[tab]||'overview'
-  document.querySelectorAll('[data-nav]').forEach(b=>b.classList.toggle('nav-active',b.dataset.nav===on))
+  if(!home()&&params().get('hub')!=='clubs')return
+  const on=params().get('hub')==='clubs'?'clubs':{calendar:'week',activities:'discover',activity:'discover',checkin:'discover',interests:'discover',notifications:'adm-ann',achievements:'achievements',requests:'requests',more:'help',support:'help',inbox:'help',openings:'clubs',club:'clubs'}[tab]||'overview'
+  document.querySelectorAll('[data-nav]').forEach(b=>{const x=b.dataset.nav===on;b.classList.toggle('nav-active',x);x?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')})
  })
  if(!home()||state.out||(d?.admin&&!params().has('tab')))return null  // المنشئة ترى مركز التحكم
  if(!d)return h(Ua,null,h(ta,null,state.error?h('span',null,state.error+' ',h('button',{type:'button',className:'btn',onClick:load},'إعادة المحاولة')):'جارٍ تحميل لوحتك…'))

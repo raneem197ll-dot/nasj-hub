@@ -86,7 +86,7 @@ function firstSteps() {
     if (!n.matches('.nj-first,style') && !/دعوة قيادية|طلب تسجيل الشركة|إشعارات جديدة/.test(n.textContent)) n.classList.toggle('nj-later-new', !full)
   if (page.querySelector('.nj-first')) return
   // حساب شركة لم يُعتمد بعد يظهر له شريط الطلب في الصفحة
-  const applying = !session.work && /طلب تسجيل الشركة/.test(document.body.textContent)
+  const applying = !session.work && /طلب تسجيل الشركة/.test(document.body.innerText + page.textContent)
   const steps = session.work || applying
     ? [step(applying ? 'أكملوا طلب تسجيل الشركة' : 'افتحوا مساحة الشركة', applying ? 'بعد اعتماده تنشرون التحديات وتتابعون المشاركات.' : 'منها تنشرون التحديات وتتابعون المشاركات.', applying ? 'فتح الطلب' : 'فتحها', () => go('tab=company')),
        step('جرّبوا بالأمثلة', 'الرئيسية فيها تحديات تجريبية تقدرون تخفونها.', 'عرضها', () => { try { localStorage.setItem(KEY, 'on') } catch {} location.assign('/') })]
