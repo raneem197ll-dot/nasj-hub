@@ -20,7 +20,7 @@
       "vars": { "NASJ_URL": "https://nasj-staging.REPLACE_SUBDOMAIN.workers.dev", "GOOGLE_CLIENT_ID": "REPLACE_STAGING_CLIENT_ID" }
     },
     "production": {
-      "name": "nasj",
+      "name": "nasj-hub",
       "d1_databases": [{ "binding": "DB", "database_name": "nasj", "database_id": "0809df33-8769-4fe7-8f8d-72f285211ce7", "migrations_dir": "migrations" }],
       "kv_namespaces": [{ "binding": "FILES", "id": "8ae8bda057444ef781280b13c3334e3c" }],
       "triggers": { "crons": ["0 * * * *"] },
