@@ -475,6 +475,12 @@ html body #root .app-v2 .wk-focus :is(.wk-note,.wk-week+*){font-size:.66rem!impo
 }
 html body #root .app-v2 .landing-intro:empty{display:none}
 
+/* شبكة الأندية: خيوط خفيفة بين الأندية، وومضة هادئة تروح وتجي (تواصلهم عبر نَسْج) */
+html body #root#root .app-v2 .net-hero svg.net-web path.base:not(#_d){fill:none!important;stroke:#eeddab!important;stroke-opacity:.16!important;stroke-width:1!important}
+html body #root#root .app-v2 .net-hero svg.net-web path.pulse:not(#_d){fill:none;stroke:#f6e7c4;stroke-opacity:.6;stroke-width:1.6;stroke-linecap:round;stroke-dasharray:.1 .9;animation:njtalk 8s linear infinite}
+@keyframes njtalk{to{stroke-dashoffset:-1}}
+html body #root#root .app-v2 .net-hero .net-layer .net-label:not(#_d):not(#_e){opacity:.42!important;font-weight:600!important}
+@media(prefers-reduced-motion:reduce){html body #root#root .app-v2 .net-hero svg.net-web path.pulse:not(#_d){display:none}}
 /* قائمة الحساب كانت تنقص داخل الهيدر */
 html body #root#root .app-v2 header.site-header .header-inner:has(details.acct[open]):not(#_d){overflow:visible!important}
 /* هيدر الجوال: ثابت بلا رجّة، وأزرار بمقاس وترتيب واحد */
