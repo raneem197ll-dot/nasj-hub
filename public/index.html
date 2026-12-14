@@ -6534,12 +6534,12 @@ function spot(box,n){
 }
 const newsForm=()=>sheet('خبر جديد في نَسْج',[{n:'title',l:'العنوان',req:1},{n:'body',l:'وش الجديد؟',type:'area',req:1},{n:'go',l:'وش يبيّن على الموقع؟',options:['بدون','تجمّع الأندية','الجدول الأسبوعي','جديد نَسْج','بطاقة الطلاب']},{n:'link',l:'رابط (اختياري)',ph:'https://'}],f=>write('add',{kind:'news',data:{...f,go:{'تجمّع الأندية':'clubs','الجدول الأسبوعي':'cal','جديد نَسْج':'community','بطاقة الطلاب':'skills'}[f.go]||''}},'انتشر الخبر: يظهر لكل من يفتح الموقع'),'انشر')
 function newsStrip(){
- const list=items('news'),boss=me()?.founder
+ const boss=me()?.founder,list=items('news').length?items('news'):LIVE?[['كل نادٍ صار له ضوؤه','في «تجمّع الأندية» كل نادي ينوّر لحاله.'],['ابدؤوا ببناء البورتفوليو','مهارة بدليلها، تعرضونها على الأندية.'],['كل مواعيدكم في تقويم واحد','مهام النادي وفعالياته ومهامكم الخاصة.'],['مجتمع نَسْج','إعلانات الأندية وإنجازات الأعضاء.']].map(x=>({at:Math.floor(Date.now()/1000),data:{title:x[0],body:x[1]}})):[]
  return h('section',{class:'nj-block nj-new'},h('div',{class:'nj-row'},h('div',{},h('h2',{},'جديد نَسْج'),empty('آخر ما نَسَجنا لكم.')),h('div',{class:'nj-row start'},boss?btn('+ خبر',newsForm):'',list.length?btn('شاهدي العرض',()=>showNews(list.slice(0,5)),'alt'):'')),
   list.length?marquee(list.slice(0,8),boss):empty('ما فيه أخبار بعد.'))
 }
 function marquee(list,boss){
- const card=(n,i,copy)=>h('li',{class:'nj-card'},h('div',{class:'nj-row'},h('time',{class:'nj-chip'},day(n.at)),i===0?h('span',{class:'nj-chip y'},'الأحدث'):''),h('h3',{},n.data.title),h('p',{class:'nj-muted'},n.data.body),boss&&!copy?btn('حذف',()=>ask('حذف الخبر؟',()=>write('remove',{id:n.id},'انحذف')),'ghost'):'')
+ const card=(n,i,copy)=>h('li',{class:'nj-card'},h('div',{class:'nj-row'},h('time',{class:'nj-chip'},day(n.at)),i===0?h('span',{class:'nj-chip y'},'الأحدث'):''),h('h3',{},n.data.title),h('p',{class:'nj-muted'},n.data.body),boss&&n.id&&!copy?btn('حذف',()=>ask('حذف الخبر؟',()=>write('remove',{id:n.id},'انحذف')),'ghost'):'')
  const times=Math.ceil(4/list.length),set=copy=>h('ul',copy?{'aria-hidden':'true',inert:''}:{},Array.from({length:times},(_,k)=>list.map((n,i)=>card(n,i,copy||k>0))).flat())
  const box=h('div',{class:'nj-mq',style:'--t:'+list.length*times*7+'s'},h('div',{class:'nj-mq-track'},set(false),set(true)))
  const stop=btn('إيقاف الحركة',()=>{const off=box.classList.toggle('paused');stop.textContent=off?'تشغيل الحركة':'إيقاف الحركة';stop.setAttribute('aria-pressed',String(off))},'ghost nj-mq-stop',{'aria-pressed':'false'})
@@ -6792,7 +6792,7 @@ function tools(){
  const secs=landing&&homeLayout(main)
  if(secs){add2('spaces',spacesBlock,secs);if(firmsShown())add2('firmhome',firmHome,secs);add2('close',closingBlock,secs)}
  if(landing&&(m||live.ready)){
-  const after=main.querySelector('.clubs-showcase');if(after&&(items('news').length||m?.founder))add('news',newsStrip,after)
+  const after=main.querySelector('.clubs-showcase');if(after)add('news',newsStrip,after)
   const end=main.querySelector('.audience');if(SIM&&role()==='company'&&end)add('company',companyBlock,end)
   // مواعيد الصفحة الرئيسية أمثلة، فنقولها صراحة حتى لا تُفهم أنها حقيقية
   const eyebrow=main.querySelector('.timeline-title')?.previousElementSibling;if(eyebrow&&!eyebrow.querySelector('.nj-sample'))eyebrow.append(h('span',{class:'nj-sample'},' · أمثلة توضيحية'))
@@ -6905,12 +6905,12 @@ function netLogos(hero){
 const press=q=>document.querySelector(q)?.click()
 function openCom(n=0){setTimeout(()=>{const t=document.querySelector('[data-nj-com]');if(t&&n>2)t.click();else if(n<30)openCom(n+1)},120)}
 function firmHome(){
- const list=!LIVE?(window.nasjData||[]).filter(r=>r.kind==='challenge'&&r.state==='published'&&r.data.date>=today()).sort((a,b)=>a.data.date.localeCompare(b.data.date)).slice(0,3):[]
+ const list=!LIVE?(window.nasjData||[]).filter(r=>r.kind==='challenge'&&r.state==='published'&&r.data.date>=today()).sort((a,b)=>a.data.date.localeCompare(b.data.date)).slice(0,3):[['صمّم ملخص أثر مبادرة','تحليل البيانات','',10],['هوية مقهى الحي','الهوية البصرية','متوسط',21],['قائمة الانتظار الذكية','JavaScript','مبتدئ',21]].map(x=>({data:{title:x[0],skill:x[1],level:x[2],date:new Date(Date.now()+x[3]*864e5).toISOString().slice(0,10)}}))
  const open=()=>LIVE?location.assign('/?ops=work'):window.nasjAs('student','challenges')
  const thread=()=>{const NS='http://www.w3.org/2000/svg',g=document.createElementNS(NS,'svg');g.setAttribute('viewBox','0 0 200 24');g.setAttribute('preserveAspectRatio','none');g.setAttribute('aria-hidden','true');for(const d of ['M0 12 C 25 0 50 24 75 12 S 125 0 150 12 S 185 20 200 12','M0 12 C 25 24 50 0 75 12 S 125 24 150 12 S 185 4 200 12']){const p=document.createElementNS(NS,'path');p.setAttribute('d',d);g.append(p)}return g}
  const left=d=>Math.max(0,Math.round((new Date(d+'T00:00')-new Date(today()+'T00:00'))/864e5))
  const card=(c,i)=>h('li',{style:'--i:'+i},h('button',{type:'button',onclick:open,'aria-label':c.data.title+'، باقي '+left(c.data.date)+' يوم'},thread(),h('span',{class:'nj-days'},h('strong',{},String(left(c.data.date))),h('small',{},'يوم باقي')),h('b',{},c.data.title),h('span',{class:'nj-tags'},[c.data.skill,c.data.level].filter(Boolean).map(t=>h('i',{},t))),h('em',{},'آخر موعد '+day(c.data.date))))
- const box=h('section',{class:'nj-hch'},h('div',{class:'nj-hch-head'},h('div',{},h('span',{class:'nj-eyebrow'},'من الشركات'),h('h2',{},'تحديات ',h('mark',{class:'nj-mark'},'الشركات'),'.')),btn('كل التحديات',open,'ghost')),
+ const box=h('section',{class:'nj-hch'},h('div',{class:'nj-hch-head'},h('div',{},h('span',{class:'nj-eyebrow'},LIVE?'من الشركات · أمثلة توضيحية':'من الشركات'),h('h2',{},'تحديات ',h('mark',{class:'nj-mark'},'الشركات'),'.')),btn('كل التحديات',open,'ghost')),
   list.length?h('ul',{},list.map(card)):h('div',{class:'nj-hch-empty'},thread(),empty(LIVE?'سجّلوا دخولكم لتشوفوا التحديات المفتوحة.':'ما فيه تحديات مفتوحة حاليًا.')))
  if('IntersectionObserver'in window)new IntersectionObserver((es,o)=>es.forEach(e=>{if(e.isIntersecting){box.classList.add('on');o.disconnect()}}),{threshold:.15}).observe(box);else box.classList.add('on')
  return box
