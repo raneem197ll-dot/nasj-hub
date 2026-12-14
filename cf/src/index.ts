@@ -81,6 +81,11 @@ async function route(req: Request, env: Env): Promise<Response> {
     const current = await maybe(env, req)
     const out: any = await portal.session(env, current)
     out.hackathons = (await config.read(env)).features.hackathons.on
+    // هل يوجد محتوى حقيقي منشور؟ عندها تُخفى أمثلة الرئيسية من نفسها
+    out.real = {
+      activities: !!(await one(env.DB, "SELECT 1 x FROM activities WHERE state='open' AND audience='public' LIMIT 1")),
+      challenges: !!(await one(env.DB, "SELECT 1 x FROM challenges c LEFT JOIN challenge_meta m ON m.challenge=c.id LEFT JOIN companies co ON co.firm=c.issuer WHERE coalesce(m.status,'published')='published' AND coalesce(co.sandbox,0)=0 LIMIT 1")),
+    }
     if (current) { await events.active(env, current.id); out.admin = !!(await admin.who(env, current)); out.welcome = !!(await one(env.DB, 'SELECT 1 FROM users WHERE id=? AND welcomed IS NULL', current.id)) }
     return json(out)
   }

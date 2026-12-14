@@ -25,6 +25,8 @@ fetch('/api/nasj/session', { cache: 'no-store' }).then(r => r.json()).then(async
   const { welcome } = await import('./welcome.js')
   welcome(() => fetch('/api/nasj/welcomed', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Nasj': '1' }, body: '{}' }).catch(() => {}))
 }).catch(() => {})
+// البداية الواضحة: الأمثلة التجريبية وخطوات المستخدم الجديد
+fetch('/api/nasj/session', { cache: 'no-store' }).then(r => r.json()).then(async s => (await import('./start.js')).start(s)).catch(() => {})
 // زر مركز المؤسسة للحسابات الإدارية فقط. الصلاحية تُفحص في الخادم عند كل طلب
 fetch('/api/nasj/session', { cache: 'no-store' }).then(r => r.json()).then(s => {
   if (!s.admin) return

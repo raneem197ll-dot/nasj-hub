@@ -11,7 +11,7 @@ mkdirSync(out, { recursive: true })
 // خطوط الهوية نفسها لصفحة مركز المؤسسة
 writeFileSync(new URL('fonts.css', out), (html.match(/@font-face\{font-family:"(Reem Kufi|Almarai)"[^}]*\}/g) ?? []).join('\n'))
 mkdirSync(new URL('vendor/', out), { recursive: true })
-for (const f of ['pdf.js', 'certificates.js', 'mine.js', 'sheet.js', 'ui.js', 'data.js', 'reports.js', 'docfill.js', 'notice.js', 'welcome.js', 'club.js', 'founder.js', 'founder.css', 'founder.html']) copyFileSync(new URL('../web/' + f, import.meta.url), new URL(f, out))
+for (const f of ['pdf.js', 'certificates.js', 'mine.js', 'sheet.js', 'ui.js', 'data.js', 'reports.js', 'docfill.js', 'notice.js', 'welcome.js', 'start.js', 'club.js', 'founder.js', 'founder.css', 'founder.html']) copyFileSync(new URL('../web/' + f, import.meta.url), new URL(f, out))
 writeFileSync(new URL('vendor/qrcode.js', out), readFileSync(new URL('../node_modules/qrcode-generator/qrcode.js', import.meta.url), 'utf8') + '\nexport default qrcode\n')
 for (const f of ['privacy.html', 'terms.html']) copyFileSync(new URL('../../public/' + f, import.meta.url), new URL(f, out))
 writeFileSync(new URL('index.html', out), html)
