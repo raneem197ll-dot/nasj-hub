@@ -30,7 +30,10 @@ export function portal({root,btn,e,offline=false}){
   <p>${join?'أولًا اختاروا نوع الحساب، ثم تابعوا بحساب Google.':'تابعوا بحساب Google الذي سجلتم به. دون كلمة مرور.'}</p>
   ${join?`<div class="gKind gPick" role="radiogroup" aria-label="نوع الحساب">${types.map(([k,l])=>`<label><input type="radio" name="pick" value="${k}"${k===chosen?' checked':''}><span>${l}</span></label>`).join('')}</div><p class="gHint" role="status">${types.find(t=>t[0]===chosen)[2]}</p>`:''}
   <div class="gGoogle"><slot name="gsi"></slot></div><p class="error" role="alert"></p>
+  <details class="gTeam"><summary>دخول الفريق التشغيلي (تجريبي)</summary><p>ببيانات وهمية للتعرف على الموقع، ولا يصل إلى أي بيانات حقيقية.</p><label>رمز الفريق<input dir="ltr" class="gTeamCode" autocomplete="off" autocapitalize="characters"></label><button type="button" class="primary gTeamGo">دخول</button><p class="gTeamErr" role="alert"></p></details>
   <details><summary>كيف الدخول لإدارة النادي؟</summary><p>بحساب طالب عادي، ثم من الأندية «طلب صلاحية قيادية». بعد الاعتماد تظهر الأدوار في «أعمالي».</p></details>`)
+  const team=root.querySelector('.gTeamCode'),enterTeam=()=>{if(team.value.trim().toUpperCase()==='NASJ-TEAM')return location.assign('/?demo=1&role=leader2&view=board');root.querySelector('.gTeamErr').textContent='الرمز غير صحيح.'}
+  root.querySelector('.gTeamGo').addEventListener('click',enterTeam);team.addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();enterTeam()}})
   root.querySelector('.gPick')?.addEventListener('change',ev=>{chosen=ev.target.value;root.querySelector('.gHint').textContent=types.find(t=>t[0]===chosen)[2]})
   if(!s.googleClientId)return fail('تسجيل الدخول لم يُفعَّل بعد على هذا الموقع.')
   const holder=root.querySelector('.gGoogle'),host=root.host

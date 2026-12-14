@@ -1,4 +1,5 @@
 // البداية الواضحة: أمثلة تجريبية يمكن إخفاؤها، وخطوات أولى لمن لا بيانات له بعد، وترتيب أخف على الجوال.
+const TOUR = '/?demo=1&role=leader2&view=board'
 const KEY = 'nj-demo', root = document.documentElement
 const read = () => { try { return localStorage.getItem(KEY) } catch { return null } }
 let chosen = read(), session = {}, mine = null, full = false
@@ -55,7 +56,7 @@ function demo() {
   const text = any ? 'المواعيد والتحديات هنا أمثلة للتجربة، وليست حقيقية.'
     : real.activities || real.challenges ? 'الأمثلة مخفية. المنشور الحقيقي تجدونه داخل مساحتكم.'
     : 'الأمثلة مخفية. تظهر المواعيد والتحديات الحقيقية أول ما تنشرها الأندية والشركات.'
-  const next = h('div', {}, toggle, !any && h('button', { type: 'button', textContent: 'تصفح الأندية', onclick: () => document.querySelector('.clubs-showcase')?.scrollIntoView({ behavior: 'smooth' }) }))
+  const next = h('div', {}, toggle, h('button', { type: 'button', textContent: 'لوحة رواد الصناعة التجريبية', onclick: () => location.assign(TOUR) }), !any && h('button', { type: 'button', textContent: 'تصفح الأندية', onclick: () => document.querySelector('.clubs-showcase')?.scrollIntoView({ behavior: 'smooth' }) }))
   const fresh = h('aside', { className: 'nj-demo-bar' }, h('p', {}, h('b', { textContent: 'تجريبي' }), text), next)
   fresh.dataset.state = state
   bar ? bar.replaceWith(fresh) : host.append(fresh)
@@ -93,12 +94,22 @@ function firstSteps() {
        step('اختاروا اهتماماتكم', 'لتصلكم تذكيرات الأنشطة المناسبة.', 'اختيار', () => go('tab=interests')),
        step('تابعوا الأنشطة', 'لقاءات وورش تسجلون فيها بضغطة.', 'عرض الأنشطة', () => go('tab=activities'))]
   const more = h('button', { type: 'button', textContent: 'عرض اللوحة كاملة', onclick: () => { full = !full; more.textContent = full ? 'طي اللوحة' : 'عرض اللوحة كاملة'; firstSteps() } })
+  const sample = h('button', { type: 'button', textContent: 'شوفوا مثالًا: لوحة رواد الصناعة (تجريبي)', onclick: () => location.assign(TOUR) })
   top.after(h('section', { className: 'nj-first', ariaLabel: 'خطوات البداية' },
-    h('h2', { textContent: 'ابدؤوا من هنا' }), h('p', { textContent: 'ما عندكم بيانات بعد، وهذا طبيعي. تمتلئ لوحتكم مع أول خطوة.' }), h('ol', {}, ...steps), more))
+    h('h2', { textContent: 'ابدؤوا من هنا' }), h('p', { textContent: 'ما عندكم بيانات بعد، وهذا طبيعي. تمتلئ لوحتكم مع أول خطوة.' }), h('ol', {}, ...steps), sample, more))
 }
 
 export async function start(s) {
   session = s
+  // داخل الوضع التجريبي: الشارة تصير زر خروج، ولا شيء من إرشاد الحساب الحقيقي
+  if (window.nasjSim) {
+    const leave = () => { const tag = document.querySelector('.nj-demo:not(button)'); if (!tag) return
+      const b = h('button', { type: 'button', className: 'nj-demo', textContent: 'تجريبي · خروج', onclick: () => location.assign('/?demo=0') })
+      b.style.cssText = 'pointer-events:auto;cursor:pointer;min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid #f0dfae;background:#171013;color:#f0dfae;font:700 13px Almarai,system-ui'
+      tag.replaceWith(b) }
+    new MutationObserver(leave).observe(document.body, { childList: true })
+    return leave()
+  }
   if (s.user) mine = await fetch('/api/nasj/me/summary', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null)
   let queued = false
   const paint = () => { queued = false; demo(); if (session.user) firstSteps() }

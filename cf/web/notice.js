@@ -21,7 +21,7 @@ fetch('/api/announcements', { cache: 'no-store' }).then(r => r.json()).then(d =>
 }).catch(() => {})
 // تعريف أول دخول: مرة واحدة لكل حساب
 fetch('/api/nasj/session', { cache: 'no-store' }).then(r => r.json()).then(async s => {
-  if (!s.welcome) return
+  if (!s.welcome || window.nasjSim) return
   const { welcome } = await import('./welcome.js')
   welcome(() => fetch('/api/nasj/welcomed', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Nasj': '1' }, body: '{}' }).catch(() => {}))
 }).catch(() => {})
