@@ -483,22 +483,23 @@ html body #root#root .app-v2 .net-hero .net-layer .net-label:not(#_d):not(#_e){d
 html body #root#root .app-v2 .net-hero .net-layer .net-ev:not(#_d):not(#_e){background:transparent!important;border-color:color-mix(in srgb,var(--c) 24%,transparent)!important;box-shadow:none!important}
 html body #root#root .app-v2 .net-hero .net-layer .net-ev img.nj-evlogo:not(#_d):not(#_e){opacity:.5!important}
 @media(prefers-reduced-motion:reduce){html body #root#root .app-v2 .net-hero svg.net-web path.pulse:not(#_d){display:none}}
-/* تحديات الشركات على الجوال: بطاقات قصيرة مرتبة */
+/* تحديات الشركات على الجوال: نفس البطاقة بحجم أصغر */
 @media(max-width:760px){
-html body #root#root .app-v2 .nj-hch .nj-hch-head:not(#_d){margin-bottom:10px;align-items:center}
-html body #root#root .app-v2 .nj-hch .nj-hch-head h2:not(#_d){font-size:1.3rem!important;margin:2px 0 0}
-html body #root#root .app-v2 .nj-hch .nj-eyebrow:not(#_d){font-size:.68rem}
-html body #root#root .app-v2 .nj-hch .nj-hch-head button:not(#_d){min-height:36px!important;height:36px!important;padding:0 12px!important;font-size:.74rem!important}
-html body #root#root .app-v2 .nj-hch ul:not(#_d){gap:8px!important;grid-template-columns:1fr!important}
-html body #root#root .app-v2 .nj-hch li button:not(#_d):not(#_e){grid-template-columns:48px auto minmax(0,1fr)!important;grid-template-areas:"days title title" "days tags date"!important;column-gap:10px!important;row-gap:5px!important;align-items:center!important;padding:10px!important;border-radius:16px!important;border-color:#2e2227!important;background:#171114!important}
-html body #root#root .app-v2 .nj-hch li button:not(#_d):not(#_e)::before,html body #root#root .app-v2 .nj-hch li button svg:not(#_d){display:none!important}
-html body #root#root .app-v2 .nj-hch li .nj-days:not(#_d){grid-area:days;width:48px;height:48px;border-radius:13px;display:grid!important;place-content:center;justify-items:center;gap:0!important;margin:0!important;background:color-mix(in srgb,var(--k) 13%,transparent)}
-html body #root#root .app-v2 .nj-hch li .nj-days strong:not(#_d){font-size:1.05rem!important;line-height:1.1;color:var(--k)}
-html body #root#root .app-v2 .nj-hch li .nj-days small:not(#_d){font-size:.55rem!important;line-height:1.2;color:#a99da2}
-html body #root#root .app-v2 .nj-hch li b:not(#_d){grid-area:title;font-size:.86rem!important;line-height:1.5}
-html body #root#root .app-v2 .nj-hch li .nj-tags:not(#_d){grid-area:tags;display:flex!important;gap:4px!important;margin:0!important}
-html body #root#root .app-v2 .nj-hch li .nj-tags i:not(#_d){font-size:.62rem!important;padding:1px 7px!important;line-height:1.7;white-space:nowrap}
-html body #root#root .app-v2 .nj-hch li em:not(#_d){grid-area:date;font-size:.62rem!important;justify-self:end;white-space:nowrap}
+html body #root#root .app-v2 .nj-hch .nj-hch-head:not(#_d){margin-bottom:8px;align-items:center}
+html body #root#root .app-v2 .nj-hch .nj-hch-head h2:not(#_d){font-size:1.15rem!important;margin:2px 0 0}
+html body #root#root .app-v2 .nj-hch .nj-eyebrow:not(#_d){font-size:.62rem}
+html body #root#root .app-v2 .nj-hch .nj-hch-head button:not(#_d){min-height:34px!important;height:34px!important;padding:0 11px!important;font-size:.68rem!important}
+html body #root#root .app-v2 .nj-hch ul:not(#_d){gap:6px!important;grid-template-columns:repeat(3,minmax(0,1fr))!important}
+html body #root#root .app-v2 .nj-hch li button:not(#_d):not(#_e){gap:3px!important;padding:9px 8px 8px!important;border-radius:14px!important}
+html body #root#root .app-v2 .nj-hch li button:not(#_d):not(#_e)::before{width:34px;height:2px}
+html body #root#root .app-v2 .nj-hch li button svg:not(#_d):not(#_e){height:10px!important}
+html body #root#root .app-v2 .nj-hch li .nj-days:not(#_d){gap:3px!important;margin:0!important}
+html body #root#root .app-v2 .nj-hch li .nj-days strong:not(#_d){font-size:1.05rem!important;line-height:1.3}
+html body #root#root .app-v2 .nj-hch li .nj-days small:not(#_d){font-size:.54rem!important}
+html body #root#root .app-v2 .nj-hch li b:not(#_d){font-size:.66rem!important;line-height:1.55;min-height:3.1em}
+html body #root#root .app-v2 .nj-hch li .nj-tags:not(#_d){gap:3px!important;margin:0!important;flex-wrap:wrap}
+html body #root#root .app-v2 .nj-hch li .nj-tags i:not(#_d){font-size:.5rem!important;padding:0 5px!important;line-height:1.8}
+html body #root#root .app-v2 .nj-hch li em:not(#_d){font-size:.52rem!important;margin-top:auto}
 }
 /* قائمة الحساب كانت تنقص داخل الهيدر */
 html body #root#root .app-v2 header.site-header .header-inner:has(details.acct[open]):not(#_d){overflow:visible!important}
