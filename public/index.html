@@ -1887,7 +1887,7 @@ function NasjApply({status,reload}){
  const {busy,send,msg}=useSend(reload)
  const a=status.application
  const sandbox=()=>send('/api/nasj/companies',{action:'sandbox'},'').then(r=>r&&location.reload())
- if(a&&a.state==='pending')return nxShell(nasjHead('طلب الشركة قيد المراجعة','نتحقق من بريد الممثل قبل التفعيل، ويصلك إشعار.'),msg,h_(lt,{title:a.data.company},window.nasjCloud?h_('p',{className:'text-sm text-ink2'},'تفتح مساحتك بعد الموافقة.'):h_('div',null,h_('p',{className:'text-sm text-ink2 mb-3'},'يمكنك الآن تجربة المساحة ببيانات مصطنعة معزولة.'),nasjBtn('بدء التجربة',sandbox,{primary:true,disabled:busy}))))
+ if(a&&a.state==='pending')return nxShell(nasjHead('طلب الشركة قيد المراجعة','نتحقق من بريد الممثل قبل التفعيل، ويصلك إشعار.'),msg,h_(lt,{title:a.data?.company||'طلب الشركة'},window.nasjCloud?h_('p',{className:'text-sm text-ink2'},'تفتح مساحتك بعد الموافقة.'):h_('div',null,h_('p',{className:'text-sm text-ink2 mb-3'},'يمكنك الآن تجربة المساحة ببيانات مصطنعة معزولة.'),nasjBtn('بدء التجربة',sandbox,{primary:true,disabled:busy}))))
  if(status.founder)return nxShell(nasjHead('مساحة الشركات','مخفية عن المستخدمين إلى أن تفعّليها.'),msg,h_('div',{className:'nx-row'},nasjBtn(window.nasjCloud?'افتحي مساحة التجربة':'تجربة المساحة (بيانات مصطنعة)',sandbox,{primary:true,disabled:busy}),nasjBtn('إدارة الإطلاق والطلبات',()=>nasjGo('tab=companies'))))
  const submit=e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));send('/api/nasj/companies',{action:'apply',...f,skills:nxList(f.skills)},'وصل طلبك.')}
  return nxShell(nasjHead('تسجيل شركة','استخدم حسابًا ببريد الشركة. تراجع إدارة نسج الطلب قبل التفعيل.'),
@@ -2128,7 +2128,7 @@ function NxSheet({at,head,e,reload,close,after,changed,prev,next}){
   h_('div',{className:'nx-two'},
    h_('div',{className:'nx'},
     h_(lt,{title:'العمل المسلَّم'},h_('div',{className:'grid gap-2'},e.work?h_('p',{className:'text-sm nx-pre',dir:'auto'},e.work):h_('p',{className:'text-sm text-muted'},'بلا نص.'),
-     e.links.map(l=>h_('a',{key:l,className:'text-sm',href:l,target:'_blank',rel:'noopener noreferrer',dir:'ltr',style:{textDecoration:'underline',overflowWrap:'anywhere'}},l)),e.files.map(x=>h_(NxFile,{key:x.id,f:x})),
+     e.links.map(l=>h_('a',{key:l,className:'text-sm',href:l,target:'_blank',rel:'noopener noreferrer',dir:'ltr',style:{textDecoration:'underline',overflowWrap:'anywhere'}},l)),e.files.length?e.files.map(x=>h_(NxFile,{key:x.id,f:x})):h_('p',{className:'text-sm text-muted'},'لا توجد مرفقات.'),
      e.auto_match!==null?h_('p',{className:'text-sm'},e.auto_match?'يطابق النص الإجابة المرجعية.':'لا يطابق النص الإجابة المرجعية حرفيًا.'):null)),
     h_('details',{className:'card card-pad',open:e.annotations.length>0||undefined},h_('summary',{className:'font-semibold text-sm'},'ملاحظات على أجزاء العمل ('+e.annotations.length+')'),h_('div',{className:'grid gap-2 mt-3'},e.annotations.map(x=>h_('div',{key:x.id,className:'well p-2 text-sm'},h_('blockquote',{className:'text-muted nx-pre'},'«'+x.anchor+'»'),h_('p',null,x.note+' · '+x.author),!locked?nasjBtn('حذف',()=>small({action:'unannotate',id:x.id})):null)),
      locked?null:h_('div',{className:'grid gap-2'},nxArea('المقطع أو الصفحة المقصودة',anchor,setAnchor,{maxLength:200,onMouseUp:undefined}),nxArea('الملاحظة',ann,setAnn,{maxLength:600}),h_('div',{className:'nx-row'},nasjBtn('إضافة الملاحظة',()=>small({action:'annotate',id:e.id,anchor,note:ann},()=>{setAnchor('');setAnn('');reload()}),{disabled:!anchor.trim()||!ann.trim()}))))),
@@ -2158,7 +2158,7 @@ function NxCompare({at,go}){
  if(!q.data)return nxWait(q)
  const items=q.data.data.items
  return h_('div',{className:'nx'},h_('div',{className:'nx-row'},nasjBtn('العودة للتقييم',()=>go('review'))),
-  h_('div',{className:'nx-grid',style:{alignItems:'start'}},items.map(e=>h_(lt,{key:e.id,title:e.name,right:e.result?e.result.total+'/100':e.stateName},h_('p',{className:'text-xs text-muted mb-2'},e.title),h_('p',{className:'text-sm nx-pre',dir:'auto'},e.work),e.files.map(f=>h_(NxFile,{key:f.id,f})),
+  h_('div',{className:'nx-grid',style:{alignItems:'start'}},items.map(e=>h_(lt,{key:e.id,title:e.name,right:e.result?e.result.total+'/100':e.stateName},h_('p',{className:'text-xs text-muted mb-2'},e.title),h_('p',{className:'text-sm nx-pre',dir:'auto'},e.work),e.files.length?e.files.map(f=>h_(NxFile,{key:f.id,f})):h_('p',{className:'text-sm text-muted'},'لا توجد مرفقات.'),
    h_('ul',{className:'text-sm mt-3 grid gap-1'},e.rubric.map(([n,w],i)=>h_('li',{key:n},n+': '+(e.result?.scores?.[i]??e.draft.scores?.[i]??'—')+' / '+w))),h_('div',{className:'mt-3'},nasjBtn('فتح',()=>go('review',{entry:e.id,state:'all'}),{primary:true}))))))
 }
 function NxAppeals({at,go}){
@@ -2299,7 +2299,7 @@ function NxTake({c,reload}){
     e?h_('div',{className:'nx'},h_(lt,{title:e.result?'نتيجتك':'مشاركتك قيد المراجعة',right:e.result?e.result.total+' / 100':''},
       e.result?h_('div',{className:'grid gap-2'},h_('p',{className:e.result.passed?'text-good text-sm':'text-sm'},e.result.passed?'اجتزت الحد المطلوب.':'لم تبلغ حد الاجتياز بعد.'),(e.result.scores||[]).map((s,i)=>h_('div',{key:i,className:'well p-2 text-sm'},c.rubric[i]?.[0]+': '+s+' / '+c.rubric[i]?.[1],e.result.comments?.[i]?h_('p',{className:'text-muted'},e.result.comments[i]):null)),h_('p',{className:'text-sm nx-pre'},e.result.note),
        (e.result.annotations||[]).map((a,i)=>h_('div',{key:i,className:'well p-2 text-sm'},h_('blockquote',{className:'text-muted'},'«'+a.anchor+'»'),a.note))):h_('p',{className:'text-sm'},'أرسلت في '+nxWhen(e.created)+'. يصلك إشعار عند اعتماد النتيجة.'),
-      h_('details',{className:'mt-3'},h_('summary',{className:'text-sm'},'ما أرسلته'),h_('p',{className:'text-sm nx-pre mt-2'},e.work),e.links.map(l=>h_('p',{key:l,className:'text-sm',dir:'ltr'},l)),e.files.map(x=>h_('a',{key:x.id,className:'btn',href:'/api/nasj/submission-file/'+x.id,target:'_blank',rel:'noopener'},x.name)))),
+      h_('details',{className:'mt-3'},h_('summary',{className:'text-sm'},'ما أرسلته'),h_('p',{className:'text-sm nx-pre mt-2'},e.work),e.links.map(l=>h_('p',{key:l,className:'text-sm',dir:'ltr'},l)),e.files.length?e.files.map(x=>h_('a',{key:x.id,className:'btn',href:'/api/nasj/submission-file/'+x.id,target:'_blank',rel:'noopener'},x.name)):h_('p',{className:'text-sm text-muted'},'لا توجد مرفقات.'))),
      e.result?h_(lt,{title:'رأيك واعتراضك'},h_('div',{className:'grid gap-3'},h_('div',{className:'nx-row'},h_('span',{className:'text-sm'},'قيّم تجربتك:'),[1,2,3,4,5].map(n=>nasjBtn(String(n),()=>post({action:'rate',rating:n},'شكرًا.'),{key:n,primary:e.rating===n,'aria-pressed':e.rating===n,'aria-label':n+' من ٥'}))),
        e.appeal?h_('p',{className:'text-sm'},'اعتراضك: '+({open:'قيد المراجعة',upheld:'ثُبّتت النتيجة',reopened:'أعيد التقييم'}[e.appeal.state])+(e.appeal.reply?' — '+e.appeal.reply:'')):
        e.canAppeal?h_('div',{className:'grid gap-2'},nxArea('اعتراض خلال ١٤ يومًا: ما الذي ترى أنه لم يُقدَّر؟',why,setWhy,{rows:3,maxLength:1000}),h_('div',null,nasjBtn('إرسال الاعتراض',()=>post({action:'appeal',reason:why},'وصل اعتراضك.'),{disabled:busy||why.trim().length<10}))):null)):null):

@@ -30,7 +30,8 @@ const audit = (db: D1Database, firm: string, actor: string, action: string, targ
 
 export async function status(env: Env, u: Who) {
   const db = env.DB, open = await companiesOpen(db), firms = await firmsOf(db, u.id)
-  const application = await one(db, 'SELECT id,state,note FROM company_applications WHERE user=? ORDER BY created DESC LIMIT 1', u.id)
+  const latest = await one(db, 'SELECT id,state,note,data FROM company_applications WHERE user=? ORDER BY created DESC LIMIT 1', u.id)
+  const application = latest && { ...latest, data: JSON.parse(latest.data || '{}') }
   return {
     visible: u.founder || open || firms.length > 0, open, founder: u.founder,
     firms: firms.map(f => ({ ...f, sandbox: f.firm.startsWith('trial-'), roleName: ROLES[f.role][0], perms: ROLES[f.role][1] })), application,
