@@ -2,7 +2,7 @@
 const TOUR = '/?demo=1&role=leader2&view=board'
 const KEY = 'nj-demo', root = document.documentElement
 const read = () => { try { return localStorage.getItem(KEY) } catch { return null } }
-let chosen = read(), session = {}, mine = null, full = false
+let picked = '', chosen = read(), session = {}, mine = null, full = false
 
 const h = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.filter(Boolean)); return e }
 const go = q => location.assign('?view=overview&' + q)
@@ -41,7 +41,9 @@ function demo() {
   if (!host) return
   const real = session.real ?? {}
   // اختيار الزائر يغلب. بلا اختيار: تظهر الأمثلة ما لم يوجد محتوى حقيقي أو كان الحساب لشركة
-  const shown = k => chosen ? chosen === 'on' : !(real[k] || session.work)
+  // الزائر قبل الدخول: الأمثلة تظهر دائمًا. بعد تسجيل الدخول: تختفي ما لم يطلبها الحساب بنفسه
+  const visitor = !session.user
+  const shown = k => visitor ? picked !== 'off' : chosen === 'on'
   const sched = shown('activities'), chal = shown('challenges'), any = sched || chal
   root.classList.toggle('nj-hide-sched', !sched)
   root.classList.toggle('nj-hide-chal', !chal)
@@ -49,7 +51,7 @@ function demo() {
   let bar = host.querySelector(':scope>.nj-demo-bar')
   if (bar?.dataset.state === state) return
   const toggle = h('button', { type: 'button', className: any ? '' : 'on', textContent: any ? 'إخفاء التجريبي' : 'عرض التجريبي', onclick: () => {
-    chosen = any ? 'off' : 'on'
+    chosen = any ? 'off' : 'on'; if (visitor) picked = chosen
     try { localStorage.setItem(KEY, chosen) } catch {}
     demo(); document.querySelector('.nj-demo-bar button')?.focus()
   } })
