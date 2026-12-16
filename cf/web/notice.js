@@ -37,3 +37,19 @@ fetch('/api/nasj/session', { cache: 'no-store' }).then(r => r.json()).then(s => 
     + 'background:#f7e8b2;color:#1d1306;font:700 14px Almarai,system-ui;padding:12px 18px;border-radius:999px;text-decoration:none'
   document.body.append(a)
 }).catch(() => {})
+
+// عودة من مايكروسوفت: الرمز في الجزء بعد # يُحفظ مؤقتًا ثم تُفتح شاشة الدخول ليكملها
+;(() => {
+  if (!/[#&]id_token=/.test(location.hash)) return
+  const q = new URLSearchParams(location.hash.slice(1))
+  history.replaceState(null, '', location.pathname + location.search)
+  let saved
+  try { saved = JSON.parse(sessionStorage.getItem('nj-ms') || 'null'); sessionStorage.removeItem('nj-ms') } catch {}
+  if (!saved || !q.get('id_token') || q.get('state') !== saved.nonce || Date.now() - saved.at > 600000) return
+  try { sessionStorage.setItem('nj-ms-token', JSON.stringify({ token: q.get('id_token'), nonce: saved.nonce, kind: saved.kind, at: Date.now() })) } catch { return }
+  let n = 0
+  const t = setInterval(() => {
+    const b = [...document.querySelectorAll('button,a')].find(x => x.textContent.trim() === 'دخول')
+    if (b) { clearInterval(t); b.click() } else if (++n > 50) clearInterval(t)
+  }, 200)
+})()

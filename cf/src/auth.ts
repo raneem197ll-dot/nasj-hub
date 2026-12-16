@@ -1,5 +1,5 @@
 import { Env, digest, need, now, one, run, txt, uid } from './http'
-import { verify } from './google'
+import { verify, verifyMicrosoft } from './google'
 import { limit, start } from './session'
 import { claim } from './certificates'
 import { claimMembership } from './data'
@@ -73,7 +73,7 @@ export async function google(env: Env, req: Request, d: any): Promise<{ body: ob
   const ip = req.headers.get('cf-connecting-ip') ?? ''
   await limit(env, 'auth' + ip, 300)
   let id: Awaited<ReturnType<typeof verify>>
-  try { id = await verify(env, txt(d.credential, 4000)) }
+  try { id = d.provider === 'microsoft' ? await verifyMicrosoft(env, txt(d.credential, 6000), txt(d.nonce ?? '', 100, false)) : await verify(env, txt(d.credential, 4000)) }
   catch (e) {
     await run(env.DB, "INSERT INTO security_log(ts,kind,detail) VALUES(?,'login_failed',?)", now(), String((e as Error).message).slice(0, 100))
     await track(env, 'login_failed')
@@ -98,7 +98,7 @@ export async function google(env: Env, req: Request, d: any): Promise<{ body: ob
   if (kind === 'company') {
     need(await companiesOpen(env.DB), 'تسجيل الشركات لم يُفتح بعد')
     need(!FREE_MAIL.has(id.email.split('@')[1]), 'سجلوا ببريد الشركة، لا ببريد شخصي', 422)
-  } else need(id.email.endsWith('@gmail.com'), 'البريد لازم ينتهي بـ @gmail.com', 422)
+  }
   // الشركة التي يمثلها اختيارية: إن كتبها صارت طلب تفعيل ينتظر المنشئ
   const firm = kind === 'company' ? { company: txt(d.company ?? '', 120, false), title: txt(d.title ?? '', 100, false) } : null
   need(!(await one(env.DB, 'SELECT id FROM users WHERE email=?', id.email)), 'تعذر التسجيل بهذا البريد', 409)

@@ -15,7 +15,7 @@ const jwk = { ...(await crypto.subtle.exportKey('jwk', pair.publicKey)), kid: 'k
 
 const mf = new Miniflare({
   modules: true, script: out.outputFiles[0].text, compatibilityDate: '2026-08-01',
-  d1Databases: { DB: 'nasj-test' }, kvNamespaces: ['FILES'], bindings: { NASJ_URL: ORIGIN, GOOGLE_CLIENT_ID: CLIENT, COUNT_QUERIES: '1', MFA_KEY: 'test-only-mfa-key-0123456789' },
+  d1Databases: { DB: 'nasj-test' }, kvNamespaces: ['FILES'], bindings: { NASJ_URL: ORIGIN, GOOGLE_CLIENT_ID: CLIENT, MICROSOFT_CLIENT_ID: 'ms-client', COUNT_QUERIES: '1', MFA_KEY: 'test-only-mfa-key-0123456789' },
   outboundService: () => new MfResponse(JSON.stringify({ keys: [jwk] }), { headers: { 'content-type': 'application/json' } }),
 })
 const db = await mf.getD1Database('DB')
@@ -30,6 +30,9 @@ async function token(email, name, over = {}, key = pair.privateKey, alg = 'RS256
   const head = b64(JSON.stringify({ alg, kid: 'k1' })) + '.' + b64(JSON.stringify(body))
   return head + '.' + b64(await crypto.subtle.sign('RSASSA-PKCS1-v1_5', key, Buffer.from(head)))
 }
+
+const TENANT = '9188040d-6c67-4c5b-b112-36a304b66dad'
+const msToken = (email, over = {}, key = pair.privateKey) => token(email, 'سارة محمد الحربي', { iss: `https://login.microsoftonline.com/${TENANT}/v2.0`, aud: 'ms-client', tid: TENANT, oid: 'oid-' + email, sub: 'sub-' + email, nonce: 'n-1', email_verified: undefined, ...over }, key)
 
 class Browser {
   cookie = ''
@@ -81,9 +84,27 @@ test('رفض الطلبات من خارج الموقع', async () => {
   await b.no(403, G, { credential }, { 'x-nasj': '0' })
   await b.no(401, C); await b.no(401, A + '?club=1')
 })
+test('الدخول بمايكروسوفت: البريد من الحساب، والنونس والتوقيع والجمهور تُفحص', async () => {
+  const b = new Browser(), MS = { provider: 'microsoft', nonce: 'n-1' }, full = { kind: 'student', studentId: '4400', phone: '0500000000', name: NAME }
+  await b.no(401, G, { ...MS, credential: await msToken('ms@ut.edu.sa', {}, forger.privateKey) })
+  await b.no(401, G, { ...MS, credential: await msToken('ms@ut.edu.sa', { aud: 'other' }) })
+  await b.no(401, G, { ...MS, credential: await msToken('ms@ut.edu.sa', { iss: 'https://login.microsoftonline.com/evil/v2.0' }) })
+  await b.no(401, G, { ...MS, credential: await msToken('ms@ut.edu.sa', { exp: 1 }) })
+  await b.no(401, G, { ...MS, nonce: 'other', credential: await msToken('ms@ut.edu.sa') })
+  await b.no(401, G, { provider: 'microsoft', credential: await msToken('ms@ut.edu.sa') })
+  await b.no(422, G, { ...MS, credential: await msToken('', { email: undefined }), ...full })
+  const first = await b.ok(G, { ...MS, credential: await msToken('ms@ut.edu.sa') })
+  assert.equal(first.needsSignup, true); assert.equal(first.email, 'ms@ut.edu.sa')
+  await b.ok(G, { ...MS, credential: await msToken('ms@ut.edu.sa'), ...full })
+  const again = await b.ok(G, { ...MS, credential: await msToken('ms@ut.edu.sa') })
+  assert.ok(again.ok && !again.needsSignup)
+  // البريد نفسه لا يُربط بحساب ثانٍ مجهول المصدر: Google ثم مايكروسوفت بالبريد ذاته مرفوض
+  const c = new Browser()
+  await c.ok(G, { credential: await token('same@gmail.com', NAME), kind: 'student', studentId: '5500', phone: '0500000001', name: NAME })
+  await new Browser().no(409, G, { ...MS, credential: await msToken('same@gmail.com'), kind: 'student', studentId: '5501', phone: '0500000002', name: NAME })
+})
 test('تسجيل الطالب وقيود البريد والاسم', async () => {
   const b = new Browser()
-  await b.no(422, G, { credential: await token('a@ut.edu.sa', NAME), kind: 'student', studentId: '4400', phone: '0500000000', name: NAME })
   await b.no(422, G, { credential: await token('a@gmail.com', NAME), kind: 'student', studentId: '4400', phone: '0500000000', name: 'نورة العتيبي' })
   await b.no(422, G, { credential: await token('a@gmail.com', NAME), kind: 'admin', name: NAME })
   assert.equal((await b.ok(G, { credential: await token('a@gmail.com', NAME) })).needsSignup, true)

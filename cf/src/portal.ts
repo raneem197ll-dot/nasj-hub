@@ -451,5 +451,5 @@ export async function correct(env: Env, u: Who, d: any) {
 
 export async function session(env: Env, u: Who | null) {
   const work = u ? !!(await one(env.DB, 'SELECT user FROM firms WHERE user=?1 UNION SELECT user FROM work_access WHERE user=?1', u.id)) : false
-  return { user: u && { id: u.id, name: u.name, founder: u.founder }, companies: await companiesOpen(env.DB), work, demo: [], googleClientId: env.GOOGLE_CLIENT_ID ?? '' }
+  return { user: u && { id: u.id, name: u.name, founder: u.founder }, companies: await companiesOpen(env.DB), work, demo: [], googleClientId: env.GOOGLE_CLIENT_ID ?? '', microsoftClientId: env.MICROSOFT_CLIENT_ID ?? '' }
 }

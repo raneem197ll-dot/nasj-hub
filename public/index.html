@@ -6093,12 +6093,17 @@ function portal({root,btn,e,offline=false}){
   frame(`<h2>${join?'حساب جديد':'أهلًا بعودتكم'}</h2><div class="gTabs">${btn('gate-login','تسجيل الدخول','',join?'':'on')}${btn('gate-signup','حساب جديد','',join?'on':'')}</div>
   <p>${join?'أولًا اختاروا نوع الحساب، ثم تابعوا بحساب Google.':'تابعوا بحساب Google الذي سجلتم به. دون كلمة مرور.'}</p>
   ${join?`<div class="gKind gPick" role="radiogroup" aria-label="نوع الحساب">${types.map(([k,l])=>`<label><input type="radio" name="pick" value="${k}"${k===chosen?' checked':''}><span>${l}</span></label>`).join('')}</div><p class="gHint" role="status">${types.find(t=>t[0]===chosen)[2]}</p>`:''}
-  <div class="gGoogle"><slot name="gsi"></slot></div><p class="error" role="alert"></p>
+  <div class="gGoogle"><slot name="gsi"></slot></div>${s.microsoftClientId?'<button type="button" class="gMs" style="display:flex;align-items:center;justify-content:center;gap:10px;width:100%;max-width:360px;min-height:44px;margin:10px auto 0;border-radius:999px;border:1px solid #8c8c8c;background:#fff;color:#1f1f1f;font:700 14px Almarai,system-ui;cursor:pointer" data-ms><svg width="18" height="18" viewBox="0 0 21 21" aria-hidden="true"><path fill="#f25022" d="M1 1h9v9H1z"/><path fill="#7fba00" d="M11 1h9v9h-9z"/><path fill="#00a4ef" d="M1 11h9v9H1z"/><path fill="#ffb900" d="M11 11h9v9h-9z"/></svg><span>المتابعة بحساب مايكروسوفت</span></button>':''}<p class="error" role="alert"></p>
   <details class="gTeam"><summary>دخول الفريق التشغيلي (تجريبي)</summary><p>ببيانات وهمية للتعرف على الموقع، ولا يصل إلى أي بيانات حقيقية.</p><label>رمز الفريق<input dir="ltr" class="gTeamCode" autocomplete="off" autocapitalize="characters"></label><button type="button" class="primary gTeamGo">دخول</button><p class="gTeamErr" role="alert"></p></details>
   <details><summary>كيف الدخول لإدارة النادي؟</summary><p>بحساب طالب عادي، ثم من الأندية «طلب صلاحية قيادية». بعد الاعتماد تظهر الأدوار في «أعمالي».</p></details>`)
   const team=root.querySelector('.gTeamCode'),enterTeam=()=>{if(team.value.trim().toUpperCase()==='NASJ-TEAM')return location.assign('/?demo=1');root.querySelector('.gTeamErr').textContent='الرمز غير صحيح.'}
   root.querySelector('.gTeamGo').addEventListener('click',enterTeam);team.addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();enterTeam()}})
   root.querySelector('.gPick')?.addEventListener('change',ev=>{chosen=ev.target.value;root.querySelector('.gHint').textContent=types.find(t=>t[0]===chosen)[2]})
+  try{const back=JSON.parse(sessionStorage.getItem('nj-ms-token')||'null');if(back&&Date.now()-back.at<300000){sessionStorage.removeItem('nj-ms-token');if(back.kind)chosen=back.kind;queueMicrotask(()=>signIn(back.token,s,{provider:'microsoft',nonce:back.nonce}))}}catch{}
+  root.querySelector('[data-ms]')?.addEventListener('click',()=>{
+   const a=new Uint8Array(18);crypto.getRandomValues(a);const nonce=[...a].map(x=>x.toString(16).padStart(2,'0')).join('')
+   try{sessionStorage.setItem('nj-ms',JSON.stringify({nonce,kind:chosen,at:Date.now()}))}catch{return fail('المتصفح يمنع حفظ جلسة الدخول. جرّبوا نافذة عادية.')}
+   location.assign('https://login.microsoftonline.com/common/oauth2/v2.0/authorize?'+new URLSearchParams({client_id:s.microsoftClientId,response_type:'id_token',response_mode:'fragment',scope:'openid profile email',redirect_uri:location.origin+'/',nonce,state:nonce,prompt:'select_account'}))})
   if(!s.googleClientId)return fail('تسجيل الدخول لم يُفعَّل بعد على هذا الموقع.')
   const holder=root.querySelector('.gGoogle'),host=root.host
   host?.querySelector(':scope>[slot=gsi]')?.remove()
@@ -6114,8 +6119,8 @@ function portal({root,btn,e,offline=false}){
  }
  function send(body){return fetch('/api/nasj/auth/google',{method:'POST',headers:{'Content-Type':'application/json','X-Nasj':'1'},body:JSON.stringify(body)})
   .then(async r=>{const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.detail||'تعذر الدخول. أعيدوا المحاولة.');return d},()=>{throw Error('انقطع الاتصال. تحققوا من الشبكة ثم أعيدوا المحاولة.')})}
- let credential='',chosen=''
- function signIn(token,s){fail('');credential=token;send({credential}).then(d=>d.needsSignup?signup(d,s):location.replace('/')).catch(e=>fail(e.message))}
+ let credential='',chosen='',via={}
+ function signIn(token,s,extra={}){fail('');credential=token;via=extra;send({credential,...via}).then(d=>d.needsSignup?signup(d,s):location.replace('/')).catch(e=>fail(e.message))}
  function signup(info,s){
   frame(`<h2>حساب جديد</h2><p>خطوة واحدة: أكملوا بياناتكم. <span dir="ltr" class="gMail"></span></p>
   <form data-form="gate-google"><fieldset><div class="gKind" role="radiogroup" aria-label="نوع الحساب"><label><input type="radio" name="kind" value="student" checked><span>طالب</span></label><label><input type="radio" name="kind" value="founder"><span>منشئ</span></label>${s.companies?'<label><input type="radio" name="kind" value="company"><span>مسؤول شركة</span></label>':''}</div><div class="gCompany"><label>الشركة التي تمثلونها (اختياري)<input name="company" autocomplete="organization" maxlength="120"></label><label>المسمى الوظيفي (اختياري)<input name="title" autocomplete="organization-title" maxlength="100"></label></div><label class="gInvite">رمز دعوة المنشئ<input type="password" autocomplete="off" name="invite"></label><label>الاسم الثلاثي<input name="name" autocomplete="name" required></label><label class="gStudent">الرقم الجامعي<input name="studentId" maxlength="45" inputmode="numeric" autocomplete="off" required></label><label>رقم الجوال<input dir="ltr" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="05XXXXXXXX" required></label><small class="gWhy">نحتاجهما لتوزيع الشهادات، ولا يظهران للزوار.</small></fieldset>
@@ -6128,7 +6133,7 @@ function portal({root,btn,e,offline=false}){
   box.addEventListener('change',kindSync)
   const want=chosen&&box.querySelector('[value="'+chosen+'"]');if(want){want.checked=true;kindSync()}
  }
- const register=fields=>send({...fields,credential}).then(()=>location.replace('/'))
+ const register=fields=>send({...fields,credential,...via}).then(()=>location.replace('/'))
  function companyKind(){fetch('/api/nasj/session').then(r=>r.json()).then(s=>{const box=root.querySelector('.gKind');if(!s.companies||!box||box.querySelector('[value=company]'))return;box.insertAdjacentHTML('beforeend','<label><input type="radio" name="kind" value="company"><span>مسؤول شركة</span></label>');box.addEventListener('change',()=>{root.querySelector('[name=email]').placeholder=box.querySelector('[value=company]').checked?'name@company.com':'name@gmail.com'})}).catch(()=>{})}
  function rules(){const list=root.querySelector('.gRules');if(!list)return;const paint=()=>{const v=root.querySelector('#pass').value;list.replaceChildren(...window.nasjRules.pass(v).map(([l,ok])=>{const li=document.createElement('li');li.textContent=(ok?'✓ ':'○ ')+l;li.className=ok?'ok':'';return li}))};root.querySelector('#pass').addEventListener('input',paint);paint()}
  function tour(n=0){

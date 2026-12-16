@@ -13,7 +13,7 @@ const pair = await crypto.subtle.generateKey({ name: 'RSASSA-PKCS1-v1_5', modulu
 const jwk = { ...(await crypto.subtle.exportKey('jwk', pair.publicKey)), kid: 'k1' }
 const mf = new Miniflare({
   host: '127.0.0.1', port: PORT, modules: true, script: out.outputFiles[0].text, compatibilityDate: '2026-08-01',
-  d1Databases: { DB: 'dev' }, kvNamespaces: ['FILES'], bindings: { NASJ_URL: ORIGIN, GOOGLE_CLIENT_ID: 'dev-client', MFA_KEY: 'dev-only-mfa-key-not-for-production' },
+  d1Databases: { DB: 'dev' }, kvNamespaces: ['FILES'], bindings: { NASJ_URL: ORIGIN, GOOGLE_CLIENT_ID: 'dev-client', MICROSOFT_CLIENT_ID: 'dev-ms', MFA_KEY: 'dev-only-mfa-key-not-for-production' },
   assets: { directory: 'public', binding: 'ASSETS', routerConfig: { has_user_worker: true, static_routing: { user_worker: ['/api/*', '/verify/*', '/p/*'] } } },
   outboundService: () => new Response(JSON.stringify({ keys: [jwk] }), { headers: { 'content-type': 'application/json' } }),
 })
