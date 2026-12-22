@@ -54,11 +54,12 @@ export async function verifyMicrosoft(env: Env, token: string, nonce: string): P
   return { sub: `ms:${tenant}:${who}`, email, name: String(body.name ?? '') }
 }
 
-export async function verify(env: Env, token: string): Promise<Identity> {
+export async function verify(env: Env, token: string, nonce = ''): Promise<Identity> {
   need(env.GOOGLE_CLIENT_ID, 'الدخول بحساب Google لم يُفعّل بعد', 503)
   const bad = () => new Fail(401, 'تعذر التحقق من حساب Google')
   const body = await signed(token, CERTS, bad)
   if (!['accounts.google.com', 'https://accounts.google.com'].includes(body.iss) || body.aud !== env.GOOGLE_CLIENT_ID) throw bad()
   if (!(body.exp > now() - 30) || body.email_verified !== true || typeof body.sub !== 'string' || typeof body.email !== 'string') throw bad()
+  if (nonce && body.nonce !== nonce) throw bad()
   return { sub: body.sub, email: body.email.toLowerCase(), name: String(body.name ?? '') }
 }

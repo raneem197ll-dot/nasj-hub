@@ -73,7 +73,7 @@ export async function google(env: Env, req: Request, d: any): Promise<{ body: ob
   const ip = req.headers.get('cf-connecting-ip') ?? ''
   await limit(env, 'auth' + ip, 300)
   let id: Awaited<ReturnType<typeof verify>>
-  try { id = d.provider === 'microsoft' ? await verifyMicrosoft(env, txt(d.credential, 6000), txt(d.nonce ?? '', 100, false)) : await verify(env, txt(d.credential, 4000)) }
+  try { id = d.provider === 'microsoft' ? await verifyMicrosoft(env, txt(d.credential, 6000), txt(d.nonce ?? '', 100, false)) : await verify(env, txt(d.credential, 4000), txt(d.nonce ?? '', 100, false)) }
   catch (e) {
     await run(env.DB, "INSERT INTO security_log(ts,kind,detail) VALUES(?,'login_failed',?)", now(), String((e as Error).message).slice(0, 100))
     await track(env, 'login_failed')

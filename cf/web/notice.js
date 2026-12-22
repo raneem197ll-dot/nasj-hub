@@ -46,7 +46,7 @@ fetch('/api/nasj/session', { cache: 'no-store' }).then(r => r.json()).then(s => 
   let saved
   try { saved = JSON.parse(sessionStorage.getItem('nj-ms') || 'null'); sessionStorage.removeItem('nj-ms') } catch {}
   if (!saved || !q.get('id_token') || q.get('state') !== saved.nonce || Date.now() - saved.at > 600000) return
-  try { sessionStorage.setItem('nj-ms-token', JSON.stringify({ token: q.get('id_token'), nonce: saved.nonce, kind: saved.kind, at: Date.now() })) } catch { return }
+  try { sessionStorage.setItem('nj-ms-token', JSON.stringify({ token: q.get('id_token'), nonce: saved.nonce, kind: saved.kind, provider: saved.provider || 'microsoft', at: Date.now() })) } catch { return }
   let n = 0
   const t = setInterval(() => {
     const b = [...document.querySelectorAll('button,a')].find(x => x.textContent.trim() === 'دخول')
