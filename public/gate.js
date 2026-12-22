@@ -25,6 +25,24 @@ export function portal({root,btn,e,offline=false}){
   if(join&&!offline)companyKind()
  }
  const fail=text=>{const p=root.querySelector('.gate .error');if(p)p.textContent=text}
+ function begin(s,provider,link=false,report=fail){
+  const microsoft=provider==='microsoft',clientId=microsoft?s.microsoftClientId:s.googleClientId
+  if(!clientId)return report(microsoft?'الدخول بحساب Microsoft غير مفعّل حتى الآن.':'الدخول بحساب Google غير مفعّل حتى الآن.')
+  const random=()=>Array.from(crypto.getRandomValues(new Uint8Array(24)),v=>v.toString(16).padStart(2,'0')).join('')
+  const nonce=random(),state=random()
+  try{sessionStorage.setItem('nj-oauth',JSON.stringify({nonce,state,provider,kind:link?'':chosen,link,at:Date.now()}))}
+  catch{return report('المتصفح يمنع حفظ محاولة الدخول. جرّبوا نافذة عادية.')}
+  const auth=new URL(microsoft?'https://login.microsoftonline.com/common/oauth2/v2.0/authorize':'https://accounts.google.com/o/oauth2/v2/auth')
+  auth.search=new URLSearchParams({client_id:clientId,response_type:'id_token',response_mode:'fragment',scope:'openid email profile',redirect_uri:location.origin+'/',nonce,state,prompt:'select_account'}).toString()
+  location.assign(auth.href)
+ }
+ window.nasjLinkMicrosoft=(s,report)=>begin(s,'microsoft',true,report)
+ function resume(back,s){
+  google(s,back.kind?'signup':'login')
+  if(back.error){hold=true;fail(back.error);return}
+  chosen=back.kind||''
+  signIn(back.token,s,{provider:back.provider,nonce:back.nonce,...back.link&&{link:true}},back.link?s.user?.id:'')
+ }
  function google(s,mode){
   const join=mode==='signup';if(!join)chosen=''
   const types=[['student','طالب','تنضمون للأندية وتسجلون في الأنشطة.'],['founder','منشئ','يلزمكم رمز دعوة المنشئ في الخطوة التالية.'],...(s.companies?[['company','مسؤول شركة','استخدموا بريد الشركة.']]:[])]
@@ -50,24 +68,23 @@ export function portal({root,btn,e,offline=false}){
      .catch(e=>{err.textContent=e.message==='Failed to fetch'?'انقطع الاتصال. تحققوا من الشبكة ثم أعيدوا المحاولة.':e.message;go.disabled=false;sync()})})}
   root.querySelector('.gTeamGo').addEventListener('click',enterTeam);team.addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();enterTeam()}})
   root.querySelector('.gPick')?.addEventListener('change',ev=>{chosen=ev.target.value;root.querySelector('.gHint').textContent=types.find(t=>t[0]===chosen)[2]})
-  try{const back=JSON.parse(sessionStorage.getItem('nj-ms-token')||'null');if(back&&Date.now()-back.at<300000){sessionStorage.removeItem('nj-ms-token');if(back.kind)chosen=back.kind;queueMicrotask(()=>signIn(back.token,s,{provider:back.provider||'microsoft',nonce:back.nonce}))}}catch{}
-    root.querySelector('[data-gg]')?.addEventListener('click',()=>{
-   if(!s.googleClientId)return fail('تسجيل الدخول لم يُفعَّل بعد على هذا الموقع.')
-   const a=new Uint8Array(18);crypto.getRandomValues(a);const nonce=[...a].map(x=>x.toString(16).padStart(2,'0')).join('')
-   try{sessionStorage.setItem('nj-ms',JSON.stringify({nonce,kind:chosen,provider:'google',at:Date.now()}))}catch{return fail('المتصفح يمنع حفظ جلسة الدخول. جرّبوا نافذة عادية.')}
-   location.assign('https://accounts.google.com/o/oauth2/v2/auth?'+new URLSearchParams({client_id:s.googleClientId,response_type:'id_token',scope:'openid email profile',redirect_uri:location.origin+'/',nonce,state:nonce,prompt:'select_account'}))
-  })
-root.querySelector('[data-ms]')?.addEventListener('click',()=>{
-   if(!s.microsoftClientId)return fail('الدخول بحساب مايكروسوفت قيد التفعيل. تابعوا بحساب Google حاليًا.')
-   const a=new Uint8Array(18);crypto.getRandomValues(a);const nonce=[...a].map(x=>x.toString(16).padStart(2,'0')).join('')
-   try{sessionStorage.setItem('nj-ms',JSON.stringify({nonce,kind:chosen,at:Date.now()}))}catch{return fail('المتصفح يمنع حفظ جلسة الدخول. جرّبوا نافذة عادية.')}
-   location.assign('https://login.microsoftonline.com/common/oauth2/v2.0/authorize?'+new URLSearchParams({client_id:s.microsoftClientId,response_type:'id_token',response_mode:'fragment',scope:'openid profile email',redirect_uri:location.origin+'/',nonce,state:nonce,prompt:'select_account'}))})
-  if(!s.googleClientId)return fail('تسجيل الدخول لم يُفعَّل بعد على هذا الموقع.')
+  root.querySelector('[data-gg]').onclick=()=>begin(s,'google')
+  root.querySelector('[data-ms]').onclick=()=>begin(s,'microsoft')
+
  }
- function send(body){return fetch('/api/nasj/auth/google',{method:'POST',headers:{'Content-Type':'application/json','X-Nasj':'1'},body:JSON.stringify(body)})
+ function send(body,account){return fetch('/api/nasj/auth/google',{method:'POST',headers:{'Content-Type':'application/json','X-Nasj':'1',...account&&{'X-Account':account}},body:JSON.stringify(body)})
   .then(async r=>{const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.detail||'تعذر الدخول. أعيدوا المحاولة.');return d},()=>{throw Error('انقطع الاتصال. تحققوا من الشبكة ثم أعيدوا المحاولة.')})}
  let credential='',chosen='',via={}
- function signIn(token,s,extra={}){fail('');hold=true;credential=token;via=extra;send({credential,...via}).then(d=>d.needsSignup?signup(d,s):location.replace('/')).catch(e=>{hold=false;fail(e.message)})}
+ async function finish(){
+  const r=await fetch('/api/nasj/session',{cache:'no-store'})
+  if(!r.ok||!(await r.json()).user)throw Error('تعذر تثبيت جلسة الدخول. افتحوا نسج في متصفح عادي وأعيدوا المحاولة.')
+  location.replace('/?view=overview')
+ }
+ function signIn(token,s,extra={},account=''){
+  fail('');hold=true;credential=token;via=extra
+  send({credential,...via},account).then(d=>d.needsSignup?signup(d,s):finish())
+   .catch(e=>{hold=true;credential='';fail(e.message)})
+ }
  function signup(info,s){
   frame(`<h2>حساب جديد</h2><p>خطوة واحدة: أكملوا بياناتكم. <span dir="ltr" class="gMail"></span></p>
   <form data-form="gate-google"><fieldset><div class="gKind" role="radiogroup" aria-label="نوع الحساب"><label><input type="radio" name="kind" value="student" checked><span>طالب</span></label><label><input type="radio" name="kind" value="founder"><span>منشئ</span></label>${s.companies?'<label><input type="radio" name="kind" value="company"><span>مسؤول شركة</span></label>':''}</div><div class="gCompany"><label>الشركة التي تمثلونها (اختياري)<input name="company" autocomplete="organization" maxlength="120"></label><label>المسمى الوظيفي (اختياري)<input name="title" autocomplete="organization-title" maxlength="100"></label></div><label class="gInvite">رمز دعوة المنشئ<input type="password" autocomplete="off" name="invite"></label><label>الاسم الثلاثي<input name="name" autocomplete="name" required></label><label class="gStudent">الرقم الجامعي<input name="studentId" maxlength="45" inputmode="numeric" autocomplete="off" required></label><label>رقم الجوال<input dir="ltr" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="05XXXXXXXX" required></label><small class="gWhy">نحتاجهما لتوزيع الشهادات، ولا يظهران للزوار.</small></fieldset>
@@ -80,7 +97,7 @@ root.querySelector('[data-ms]')?.addEventListener('click',()=>{
   box.addEventListener('change',kindSync)
   const want=chosen&&box.querySelector('[value="'+chosen+'"]');if(want){want.checked=true;kindSync()}
  }
- const register=fields=>send({...fields,credential,...via}).then(()=>location.replace('/'))
+ const register=fields=>send({...fields,credential,...via}).then(finish)
  function companyKind(){fetch('/api/nasj/session').then(r=>r.json()).then(s=>{const box=root.querySelector('.gKind');if(!s.companies||!box||box.querySelector('[value=company]'))return;box.insertAdjacentHTML('beforeend','<label><input type="radio" name="kind" value="company"><span>مسؤول شركة</span></label>');box.addEventListener('change',()=>{root.querySelector('[name=email]').placeholder=box.querySelector('[value=company]').checked?'name@company.com':'name@gmail.com'})}).catch(()=>{})}
  function rules(){const list=root.querySelector('.gRules');if(!list)return;const paint=()=>{const v=root.querySelector('#pass').value;list.replaceChildren(...window.nasjRules.pass(v).map(([l,ok])=>{const li=document.createElement('li');li.textContent=(ok?'✓ ':'○ ')+l;li.className=ok?'ok':'';return li}))};root.querySelector('#pass').addEventListener('input',paint);paint()}
  function tour(n=0){
@@ -100,5 +117,5 @@ root.querySelector('[data-ms]')?.addEventListener('click',()=>{
   if(a==='gate-eye'){const p=root.querySelector('#pass');p.type=p.type==='password'?'text':'password';t.textContent=p.type==='text'?'إخفاء':'إظهار';return}
   welcome(a.slice(5))
  }
- return {welcome,click,register}
+ return {welcome,click,register,resume}
 }
