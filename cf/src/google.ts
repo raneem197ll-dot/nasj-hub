@@ -56,10 +56,13 @@ export async function verifyMicrosoft(env: Env, token: string, nonce: string): P
 
 export async function verify(env: Env, token: string, nonce = ''): Promise<Identity> {
   need(env.GOOGLE_CLIENT_ID, 'الدخول بحساب Google لم يُفعّل بعد', 503)
-  const bad = () => new Fail(401, 'تعذر التحقق من حساب Google')
-  const body = await signed(token, CERTS, bad)
-  if (!['accounts.google.com', 'https://accounts.google.com'].includes(body.iss) || body.aud !== env.GOOGLE_CLIENT_ID) throw bad()
-  if (!(body.exp > now() - 30) || body.email_verified !== true || typeof body.sub !== 'string' || typeof body.email !== 'string') throw bad()
-  if (nonce && body.nonce !== nonce) throw bad()
+  const bad = (why = 'sig') => Object.assign(new Fail(401, 'تعذر التحقق من حساب Google'), { why })
+  const body = await signed(token, CERTS, () => bad('sig'))
+  if (!['accounts.google.com', 'https://accounts.google.com'].includes(body.iss)) throw bad('iss')
+  if (body.aud !== env.GOOGLE_CLIENT_ID) throw bad('aud')
+  if (!(body.exp > now() - 30)) throw bad('exp')
+  if (body.email_verified !== true || typeof body.sub !== 'string' || typeof body.email !== 'string') throw bad('email')
+  if (nonce && body.nonce !== nonce) throw bad('nonce')
   return { sub: body.sub, email: body.email.toLowerCase(), name: String(body.name ?? '') }
 }
+
