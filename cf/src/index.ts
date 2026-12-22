@@ -91,6 +91,7 @@ async function route(req: Request, env: Env): Promise<Response> {
   }
   if (get && path === '/api/announcements') { const c = await config.read(env); return json({ items: c.notice ? [{ title: c.notice, body: '' }] : [], notice: c.notice, maintenance: c.maintenance }) }
   if (!get && path === P + '/auth/google') { const r = await auth.google(env, req, await body(req)); return json(r.body, 200, r.cookie ? { 'Set-Cookie': r.cookie } : {}) }
+  if (!get && path === P + '/auth/manual') { const r = await auth.manual(env, req, await body(req)); return json(r.body, 200, r.cookie ? { 'Set-Cookie': r.cookie } : {}) }
   if (!get && ['/api/signup', '/api/login', P + '/recover'].includes(path)) throw new Fail(410, 'الدخول أصبح بحساب Google')
 
   if (!get && (path === P + '/auth/logout' || path === P + '/login' || path === '/api/logout')) {

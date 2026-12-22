@@ -1,4 +1,4 @@
-import { Env, digest, need, now, one, run, txt, uid } from './http'
+import { Env, Fail, digest, need, now, one, run, txt, uid } from './http'
 import { verify, verifyMicrosoft } from './google'
 import { limit, start } from './session'
 import { claim } from './certificates'
@@ -135,5 +135,83 @@ export async function google(env: Env, req: Request, d: any): Promise<{ body: ob
     if (made) return signIn(env, req, made.user, id.email)
     throw e
   }
+  return { body: { ok: true, created: true }, cookie: await start(env, req, user) }
+}
+
+// ───── دخول يدوي للمنشئين وأصحاب الشركات ─────
+// بريد وكلمة مرور. البريد هنا غير مؤكَّد، فلا نربط به شهادات ولا عضويات، والشركات تبقى بانتظار اعتماد المنشئ.
+const hex = (b: ArrayBuffer | Uint8Array) => [...new Uint8Array(b as ArrayBuffer)].map(x => x.toString(16).padStart(2, '0')).join('')
+const unhex = (s: string) => new Uint8Array((s.match(/../g) ?? []).map(h => parseInt(h, 16)))
+async function derive(pw: string, salt: Uint8Array<ArrayBuffer>) {
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw.normalize('NFKC')), 'PBKDF2', false, ['deriveBits'])
+  return hex(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: 100000 }, key, 256))
+}
+const same = (a: string, b: string) => { let r = a.length ^ b.length; for (let i = 0; i < Math.max(a.length, b.length); i++) r |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0); return r === 0 }
+const BAD_PW = new Set(['password', '1234567890', 'qwertyuiop', 'password123', 'iloveyou12', '0123456789', 'abcdefghij'])
+function strong(pw: unknown, email: string) {
+  need(typeof pw === 'string' && pw.length >= 10 && pw.length <= 128, 'كلمة المرور من 10 إلى 128 حرفًا', 422)
+  const p = pw as string
+  need(new Set(p).size >= 5 && !BAD_PW.has(p.toLowerCase()) && (email.split('@')[0].length < 4 || !p.toLowerCase().includes(email.split('@')[0])), 'كلمة المرور ضعيفة. استخدموا جملة أطول وغير متوقعة', 422)
+  return p
+}
+const mail = (v: unknown) => { const e = txt(v, 160).toLowerCase(); need(/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e), 'اكتبوا بريدًا صحيحًا', 422); return e }
+
+export async function manual(env: Env, req: Request, d: any): Promise<{ body: object; cookie?: string }> {
+  await run(env.DB, 'CREATE TABLE IF NOT EXISTS manual_login(user TEXT PRIMARY KEY REFERENCES users,salt TEXT NOT NULL,hash TEXT NOT NULL,made INTEGER NOT NULL)')
+  const ip = req.headers.get('cf-connecting-ip') ?? ''
+  const email = mail(d.email)
+  if (d.action === 'login') {
+    await limit(env, 'pw' + ip, 60); await limit(env, 'pwe' + email, 8)
+    const row = await one<{ user: string; salt: string; hash: string }>(env.DB, 'SELECT m.user,m.salt,m.hash FROM manual_login m JOIN users u ON u.id=m.user WHERE u.email=?', email)
+    const pw = typeof d.password === 'string' ? d.password.slice(0, 128) : ''
+    const got = await derive(pw, row ? unhex(row.salt) : new Uint8Array(16))
+    if (!row || !same(got, row.hash)) {
+      await run(env.DB, "INSERT INTO security_log(ts,kind,detail) VALUES(?,'login_failed','manual')", now())
+      throw new Fail(401, 'البريد أو كلمة المرور غير صحيحة')
+    }
+    const cookie = await start(env, req, row.user)
+    await env.DB.batch([
+      env.DB.prepare('INSERT INTO user_meta(user,last_login) VALUES(?,?) ON CONFLICT(user) DO UPDATE SET last_login=excluded.last_login').bind(row.user, now()),
+      env.DB.prepare("INSERT INTO security_log(ts,kind,user,detail) VALUES(?,'login',?,'manual')").bind(now(), row.user),
+    ])
+    await track(env, 'login_success', { actor: row.user }); await active(env, row.user)
+    return { body: { ok: true }, cookie }
+  }
+  need(d.action === 'signup', 'طلب غير معروف', 422)
+  await limit(env, 'pwsign' + ip, 20)
+  const kind = d.kind
+  need(['founder', 'company'].includes(kind), 'الدخول اليدوي للمنشئين وأصحاب الشركات فقط', 422)
+  const pw = strong(d.password, email)
+  const name = tripleName(d.name), mobile = phone(d.phone)
+  if (kind === 'company') {
+    const c = await config.read(env); need(c.signup && !c.maintenance, 'التسجيل الجديد موقوف مؤقتًا', 503)
+    need(await companiesOpen(env.DB), 'تسجيل الشركات لم يُفتح بعد')
+    need(!FREE_MAIL.has(email.split('@')[1]), 'سجلوا ببريد الشركة، لا ببريد شخصي', 422)
+  }
+  const student = kind === 'company' ? '' : studentId(d.studentId)
+  need(kind === 'company' || student, 'الرقم الجامعي مطلوب', 422)
+  need(!(await one(env.DB, 'SELECT id FROM users WHERE email=?', email)), 'تعذر التسجيل بهذا البريد', 409)
+  const user = uid(), salt = crypto.getRandomValues(new Uint8Array(16)), h = await derive(pw, salt), db = env.DB
+  if (kind === 'founder') {
+    const code = await digest(txt(d.invite, 100, false))
+    const valid = 'SELECT 1 FROM founder_invites WHERE code=? AND person IS NULL AND email=? AND expires>?'
+    await db.batch([
+      db.prepare(`INSERT INTO users(id,email,name,student,phone) SELECT ?,?,?,?,? WHERE EXISTS(${valid})`).bind(user, email, name, student, mobile, code, email, now()),
+      db.prepare('UPDATE founder_invites SET person=? WHERE code=? AND person IS NULL AND email=? AND expires>? AND EXISTS(SELECT 1 FROM users WHERE id=?)').bind(user, code, email, now(), user),
+      db.prepare('INSERT INTO manual_login SELECT ?,?,?,? WHERE EXISTS(SELECT 1 FROM users WHERE id=?)').bind(user, hex(salt), h, now(), user),
+    ])
+    need(await one(db, 'SELECT id FROM users WHERE id=?', user), 'دعوة غير صالحة لهذا البريد أو منتهية')
+    await run(db, 'INSERT INTO platform_log(actor,action,target,detail,stamp) VALUES(?,?,?,?,?)', user, 'تفعيل منشئ', user, 'دعوة خاصة، دخول يدوي', now())
+  } else {
+    const company = txt(d.company ?? '', 120, false), title = txt(d.title ?? '', 100, false)
+    await db.batch([
+      db.prepare('INSERT INTO users(id,email,name,student,phone) VALUES(?,?,?,?,?)').bind(user, email, name, student, mobile),
+      db.prepare('INSERT INTO manual_login VALUES(?,?,?,?)').bind(user, hex(salt), h, now()),
+      ...(company ? [db.prepare("INSERT INTO company_applications VALUES(?,?,?,'pending','',?,0,NULL)").bind(uid(), user,
+        JSON.stringify({ company, sector: 'غير محدد', website: '', rep: name, title, about: '', skills: [], domain: email.split('@')[1], email }), now())] : []),
+    ])
+  }
+  await run(db, 'INSERT OR REPLACE INTO user_meta VALUES(?,?,?)', user, now(), now())
+  await track(env, 'signup_completed', { actor: user, entity: kind, dedup: user }); await active(env, user)
   return { body: { ok: true, created: true }, cookie: await start(env, req, user) }
 }
