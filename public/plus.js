@@ -593,25 +593,13 @@ function reveal(){if(!rv)return;document.querySelectorAll('.home-sections>*,.sit
 /* شبكة نقاط تجري خلف شاشة الدخول */
 function gateNet(on){
  let c=document.getElementById('nj-gnet');const gate=document.querySelector('.gate')
- if(c&&gate&&c.parentElement!==gate){c._stop&&c._stop();c.remove();c=null}
- if(!on||!gate){if(c){c.remove();c._stop&&c._stop()}return}
+ if(c&&gate&&c.parentElement!==gate){c.remove();c=null}
+ if(!on||!gate){if(c)c.remove();return}
  if(c)return
- c=document.createElement('canvas');c.id='nj-gnet';c.setAttribute('aria-hidden','true')
- c.style.cssText='position:fixed;inset:0;width:100vw;height:100vh;z-index:-1;pointer-events:none'
+ c=document.createElement('div');c.id='nj-gnet';c.setAttribute('aria-hidden','true')
+ const L=[[700,1,50],[400,2,100],[200,3,150],[100,4,200]],R=n=>Math.round(Math.random()*n)
+ c.innerHTML=L.map(([n,sz,t])=>{const sh=Array.from({length:n},()=>R(2000)+'px '+R(2000)+'px #f3e7c4').join(',');return '<i style="width:'+sz+'px;height:'+sz+'px;box-shadow:'+sh+';animation-duration:'+t+'s"></i>'}).join('')
  gate.prepend(c)
- const x=c.getContext('2d');let W,H,P=[],raf=0,dead=false
- const fit=()=>{const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0)
-  const n=Math.round(Math.min(95,Math.max(38,W*H/15000)));P=Array.from({length:n},(_,i)=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*1.5,vy:(Math.random()-.5)*1.5,r:1+Math.random()*1.6,h:i%11===0}))}
- fit();addEventListener('resize',fit)
- const still=matchMedia('(prefers-reduced-motion: reduce)').matches
- const D=Math.min(150,Math.max(100,W/9))
- const draw=()=>{x.clearRect(0,0,W,H)
-  for(const p of P){if(!still){p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>W)p.vx*=-1;if(p.y<0||p.y>H)p.vy*=-1}}
-  for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const a=P[i],b=P[j],dx=a.x-b.x,dy=a.y-b.y,d=Math.hypot(dx,dy);if(d<D){x.strokeStyle='rgba(238,221,171,'+(.34*(1-d/D)).toFixed(3)+')';x.lineWidth=1;x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke()}}
-  for(const p of P){x.fillStyle=p.h?'#c0384d':'rgba(243,231,196,.85)';x.beginPath();x.arc(p.x,p.y,p.r,0,6.283);x.fill()}
-  if(!dead&&!still)raf=requestAnimationFrame(draw)}
- draw()
- c._stop=()=>{dead=true;cancelAnimationFrame(raf);removeEventListener('resize',fit)}
 }
 function backdrop(){
  const need=document.querySelector('.gate')?'gate':SIM&&document.querySelector('.sidebar')&&['lead','team-performance'].includes(view())?'team':''
@@ -619,7 +607,7 @@ function backdrop(){
  if(c&&c.dataset.for!==need){c.remove();c=null}
  if(need&&!c){c=scene('back');c.dataset.for=need;document.body.prepend(c)}
  document.documentElement.classList.toggle('nj-backed',!!need)
- gateNet(false)
+ gateNet(need==='gate')
 }
 // تفاصيل النادي: نشيل «إنجازات منشورة» والاهتمامات، ونطوي «مهامي»
 function clubDialog(){
