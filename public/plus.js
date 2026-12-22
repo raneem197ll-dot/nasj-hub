@@ -634,9 +634,8 @@ function interactions(){
  // على الجوال ما فيه مؤشر: الضوء والطبقات تتحرك مع النزول، ومرة هادئة عند الفتح
  const rest=()=>{depth(0,0);head()?.toggleAttribute('data-deep',scrollY>8)}
  
- document.addEventListener('pointermove',at,{passive:true})
- document.addEventListener('pointerdown',at,{passive:true})
- document.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse'){held=false;rest()}},{passive:true})
+ // وهج الهيدر لا يتبع المؤشر (قرار: بلا حركة مع الماوس في كل الموقع)
+  document.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse'){held=false;rest()}},{passive:true})
  document.addEventListener('pointercancel',()=>{held=false;rest()},{passive:true})
  document.documentElement.addEventListener('pointerleave',()=>{held=false;rest()})
  addEventListener('scroll',()=>{if(!held)rest();else head()?.toggleAttribute('data-deep',scrollY>8)},{passive:true})

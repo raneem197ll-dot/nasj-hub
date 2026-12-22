@@ -105,6 +105,11 @@ export async function start(s) {
   session = s
   // داخل الوضع التجريبي: الشارة تصير زر خروج، ولا شيء من إرشاد الحساب الحقيقي
   if (window.nasjSim) {
+    // قوائم المنشئ في التجربة: بلا خادم، فتُملأ بأمثلة صريحة الاسم حتى لا تظهر فارغة أو بخطأ
+    try { const st = window.nasjUiStorage, t = Date.now(); if (st && !st.getItem('nasj2:users')) st.setItem('nasj2:users', JSON.stringify([
+      { id: 'demo-1', name: 'طالبة تجريبية ١', email: 'sample1@example.com', kind: 'student', createdAt: new Date(t - 172800000).toISOString(), leader: { club: 'innovation', role: 'leader', committee: '' } },
+      { id: 'demo-2', name: 'مسؤول شركة تجريبي', email: 'sample2@example.com', kind: 'employee', company: 'شركة تجريبية', createdAt: new Date(t - 86400000).toISOString() },
+      { id: 'demo-3', name: 'طالب تجريبي ٢', email: 'sample3@example.com', kind: 'student', createdAt: new Date(t).toISOString() }])) } catch {}
     const leave = () => { const tag = document.querySelector('.nj-demo:not(button)'); if (!tag) return
       const b = h('button', { type: 'button', className: 'nj-demo', textContent: 'تجريبي · خروج', onclick: () => location.assign('/?demo=0') })
       b.style.cssText = 'pointer-events:auto;cursor:pointer;min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid #f0dfae;background:#171013;color:#f0dfae;font:700 13px Almarai,system-ui'
