@@ -551,6 +551,9 @@ html body .app-v2 .op-rings:not(#_d)>div>small:not(#_e){margin-top:4px!important
 html body .app-v2 .op-proj .op-bar:not(#_d):not(#_e){display:block!important;height:6px!important;min-height:6px!important;flex:0 0 6px!important;margin:8px 0!important;background:#35292e!important;border:0!important;border-radius:99px!important;overflow:hidden}
 html body .app-v2 .op-proj .op-bar>i:not(#_d):not(#_e){display:block!important;height:100%!important;background:#eeddab!important;border-radius:99px!important}
 html body .app-v2 .op-tag:not(#_d):not(#_e){background:none!important;border:1px solid #4a3d40!important;color:#cdbfc3!important;box-shadow:none!important}
+/* ثيم غامق هادئ (الافتراضي): نفس التصميم الغامق بألوان أخف على العين — تباين أقل وتشبّع أقل. القديم: nj-look=classic */
+html.nj-soft{filter:saturate(.74) contrast(.9) brightness(1.05);background:#120d10}
+html.nj-soft dialog[open]{filter:saturate(.74) contrast(.9) brightness(1.05)}
 /* ثيم فاتح (بيج دافئ): قلب ألوان الواجهة الداكنة مع إبقاء الصور والشعارات بألوانها */
 html.nj-light{filter:invert(.96) hue-rotate(180deg) saturate(.8) brightness(1.1);background:#120d10;color-scheme:light}
 html.nj-light dialog[open]{filter:invert(.96) hue-rotate(180deg) saturate(.8) brightness(1.1)}
