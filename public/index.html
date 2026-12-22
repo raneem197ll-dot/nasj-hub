@@ -6093,7 +6093,10 @@ function portal({root,btn,e,offline=false}){
  const silk=`<svg class="silk" viewBox="0 0 620 500" preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden="true"><defs><linearGradient id="thread"><stop stop-color="#ff9261"/><stop offset=".37" stop-color="#d93820"/><stop offset=".7" stop-color="#ff976d"/><stop offset="1" stop-color="#ff4925"/></linearGradient></defs>${Array.from({length:39},(_,i)=>`<path stroke="#ffce74" stroke-width="1.55" d="M-20 ${235+i*3} C190 ${480-i*2} ${160+i*5} ${-40+i*3} 395 ${120+i*4} S 590 360 690 ${75+i*4}"/>`).join('')}${Array.from({length:52},(_,i)=>`<path stroke="url(#thread)" stroke-width="2.4" d="M-30 ${48+i*4} C${228-i} ${-60+i*7} ${200+i*3} ${515-i*7} ${388+i*2} ${375-i*2} S570 ${95+i*3} 710 ${280-i*4}"/>`).join('')}</svg>`
  const frame=(html,tour=false)=>{root.innerHTML=`<main class="gate"><section class="entrance"><div class="gTop">${mark}<small>${tour?'تجربة تفاعلية':offline?'معاينة خاصة':'منصة الطلبة والأندية'}</small></div><div class="gInner">${html}</div></section><section class="fabric"><div><span>نَسْج &nbsp; / &nbsp; NASJ HUB</span><h1>من أول مشاركة<br>إلى ملف أعمالك<span>.</span></h1></div>${silk}<p>مهامك، مساهماتك وشهاداتك في مكان واحد.</p></section></main><dialog></dialog>`}
  // النسخة السحابية: الدخول بحساب Google فقط. الخادم المحلي القديم لا يرسل googleClientId فيبقى نموذج كلمة المرور.
+ let hold=false
  function welcome(mode='login'){
+  if(!arguments.length&&hold)return
+  if(arguments.length)hold=false
   const cloud=window.nasjSession
   if(cloud&&'googleClientId' in cloud&&!offline)return google(cloud,mode)
   const join=mode==='signup',reset=mode==='recover',pw=join||reset
@@ -6154,7 +6157,7 @@ root.querySelector('[data-ms]')?.addEventListener('click',()=>{
  function send(body){return fetch('/api/nasj/auth/google',{method:'POST',headers:{'Content-Type':'application/json','X-Nasj':'1'},body:JSON.stringify(body)})
   .then(async r=>{const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.detail||'تعذر الدخول. أعيدوا المحاولة.');return d},()=>{throw Error('انقطع الاتصال. تحققوا من الشبكة ثم أعيدوا المحاولة.')})}
  let credential='',chosen='',via={}
- function signIn(token,s,extra={}){fail('');credential=token;via=extra;send({credential,...via}).then(d=>d.needsSignup?signup(d,s):location.replace('/')).catch(e=>fail(e.message))}
+ function signIn(token,s,extra={}){fail('');hold=true;credential=token;via=extra;send({credential,...via}).then(d=>d.needsSignup?signup(d,s):location.replace('/')).catch(e=>{hold=false;fail(e.message)})}
  function signup(info,s){
   frame(`<h2>حساب جديد</h2><p>خطوة واحدة: أكملوا بياناتكم. <span dir="ltr" class="gMail"></span></p>
   <form data-form="gate-google"><fieldset><div class="gKind" role="radiogroup" aria-label="نوع الحساب"><label><input type="radio" name="kind" value="student" checked><span>طالب</span></label><label><input type="radio" name="kind" value="founder"><span>منشئ</span></label>${s.companies?'<label><input type="radio" name="kind" value="company"><span>مسؤول شركة</span></label>':''}</div><div class="gCompany"><label>الشركة التي تمثلونها (اختياري)<input name="company" autocomplete="organization" maxlength="120"></label><label>المسمى الوظيفي (اختياري)<input name="title" autocomplete="organization-title" maxlength="100"></label></div><label class="gInvite">رمز دعوة المنشئ<input type="password" autocomplete="off" name="invite"></label><label>الاسم الثلاثي<input name="name" autocomplete="name" required></label><label class="gStudent">الرقم الجامعي<input name="studentId" maxlength="45" inputmode="numeric" autocomplete="off" required></label><label>رقم الجوال<input dir="ltr" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="05XXXXXXXX" required></label><small class="gWhy">نحتاجهما لتوزيع الشهادات، ولا يظهران للزوار.</small></fieldset>
