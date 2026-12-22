@@ -6146,7 +6146,9 @@ function portal({root,btn,e,offline=false}){
   if(!clientId)return report(microsoft?'الدخول بحساب Microsoft غير مفعّل حتى الآن.':'الدخول بحساب Google غير مفعّل حتى الآن.')
   const random=()=>Array.from(crypto.getRandomValues(new Uint8Array(24)),v=>v.toString(16).padStart(2,'0')).join('')
   const nonce=random(),state=random()
-  try{sessionStorage.setItem('nj-oauth',JSON.stringify({nonce,state,provider,kind:link?'':chosen,link,at:Date.now()}))}
+  const linkAccount=link?s.user?.id:''
+  if(link&&!linkAccount)return report('أعيدوا الدخول إلى نسج قبل ربط Microsoft.')
+  try{sessionStorage.setItem('nj-oauth',JSON.stringify({nonce,state,provider,kind:link?'':chosen,link,linkAccount,at:Date.now()}))}
   catch{return report('المتصفح يمنع حفظ محاولة الدخول. جرّبوا نافذة عادية.')}
   const auth=new URL(microsoft?'https://login.microsoftonline.com/common/oauth2/v2.0/authorize':'https://accounts.google.com/o/oauth2/v2/auth')
   auth.search=new URLSearchParams({client_id:clientId,response_type:'id_token',response_mode:'fragment',scope:'openid email profile',redirect_uri:location.origin+'/',nonce,state,prompt:'select_account'}).toString()
@@ -6156,8 +6158,9 @@ function portal({root,btn,e,offline=false}){
  function resume(back,s){
   google(s,back.kind?'signup':'login')
   if(back.error){hold=true;fail(back.error);return}
+  if(back.link&&(!back.linkAccount||back.linkAccount!==s.user?.id)){hold=true;fail('تغيّر حساب نسج أثناء الربط. أعيدوا المحاولة من إعدادات الحساب.');return}
   chosen=back.kind||''
-  signIn(back.token,s,{provider:back.provider,nonce:back.nonce,...back.link&&{link:true}},back.link?s.user?.id:'')
+  signIn(back.token,s,{provider:back.provider,nonce:back.nonce,...back.link&&{link:true}},back.link?back.linkAccount:'')
  }
  function google(s,mode){
   const join=mode==='signup';if(!join)chosen=''
