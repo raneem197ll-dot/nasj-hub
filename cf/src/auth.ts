@@ -1,11 +1,12 @@
 import { Env, Fail, digest, need, now, one, run, txt, uid } from './http'
 import { verify, verifyMicrosoft } from './google'
-import { limit, start, who } from './session'
+import { isFounder, limit, start, who } from './session'
 import { claim } from './certificates'
 import { claimMembership } from './data'
 import { FREE_MAIL, companiesOpen } from './company'
 import { active, track } from './events'
 import * as config from './config'
+import * as emailLogin from './email-login'
 
 export function tripleName(v: unknown) {
   const words = txt(v, 90).replace(/[ً-ٰٟـ]/g, '').split(/\s+/)
@@ -110,7 +111,38 @@ export async function google(env: Env, req: Request, d: any): Promise<{ body: ob
     return { body: { needsSignup: true, email: id.email, name: id.name } }
   }
 
+  return registerVerified(env, req, id, d)
+}
+
+export async function email(env: Env, req: Request, d: any): Promise<{ body: object; cookie?: string }> {
+  const ip = req.headers.get('cf-connecting-ip') ?? ''
+  await limit(env, 'email-auth' + ip, 120)
+  if (d.action === 'request') return { body: await emailLogin.request(env, req, d.email) }
+  need(d.action === 'redeem', 'طلب غير معروف', 422)
+  const link = await emailLogin.inspect(env, d.token)
+  const user = await one<{ id: string; manual: number; eligible: number }>(env.DB, `
+    SELECT u.id, EXISTS(SELECT 1 FROM manual_login m WHERE m.user=u.id) manual,
+      EXISTS(SELECT 1 FROM identities i WHERE i.user=u.id AND (i.sub LIKE 'email:%' OR i.sub NOT LIKE 'ms:%')) eligible
+    FROM users u WHERE u.email=?`, link.email)
+  if (user) {
+    need(!user.manual && user.eligible && !(await isFounder(env, user.id)),
+      'هذا الحساب يستعمل طريقة دخوله الأصلية. تابعوا بحسابكم المعتاد أو تواصلوا مع إدارة نسج.', 403)
+    await emailLogin.consume(env, link.id)
+    const cookie = await start(env, req, user.id)
+    await track(env, 'login_success', { actor: user.id })
+    await active(env, user.id)
+    return { body: { ok: true }, cookie }
+  }
+  const identity = { sub: 'email:' + await digest(link.email), email: link.email, name: '' }
+  if (!d.kind) return { body: { needsSignup: true, email: link.email, name: '' } }
+  need(d.kind === 'student' || d.kind === 'company', 'نوع حساب غير متاح عبر رابط البريد', 422)
+  return registerVerified(env, req, identity, d, () => emailLogin.consume(env, link.id))
+}
+
+async function registerVerified(env: Env, req: Request, id: Awaited<ReturnType<typeof verify>>, d: any,
+  consume?: () => Promise<void>): Promise<{ body: object; cookie?: string }> {
   const kind = d.kind
+  const ip = req.headers.get('cf-connecting-ip') ?? ''
   await limit(env, 'signup' + ip, 60)
   need(['student', 'founder', 'company'].includes(kind), 'نوع حساب غير معروف', 422)
   const name = tripleName(d.name)
@@ -126,6 +158,7 @@ export async function google(env: Env, req: Request, d: any): Promise<{ body: ob
   const mobile = phone(d.phone)
   const student = kind === 'company' ? '' : studentId(d.studentId)
   need(kind === 'company' || student, 'الرقم الجامعي مطلوب', 422)
+  if (consume) await consume()
   const user = uid(), db = env.DB
   try {
   if (kind === 'founder') {
