@@ -1,6 +1,6 @@
 import { Env, Fail, digest, need, now, one, run, txt, uid } from './http'
 import { verify, verifyMicrosoft } from './google'
-import { limit, start } from './session'
+import { limit, start, who } from './session'
 import { claim } from './certificates'
 import { claimMembership } from './data'
 import { FREE_MAIL, companiesOpen } from './company'
@@ -72,12 +72,32 @@ export async function google(env: Env, req: Request, d: any): Promise<{ body: ob
   // الحرم الجامعي يشترك في عنوان واحد، فالحد واسع للدخول وأضيق لإنشاء الحسابات
   const ip = req.headers.get('cf-connecting-ip') ?? ''
   await limit(env, 'auth' + ip, 300)
+  const microsoft = d.provider === 'microsoft'
+  const nonce = txt(d.nonce ?? '', 100, false)
   let id: Awaited<ReturnType<typeof verify>>
-  try { id = d.provider === 'microsoft' ? await verifyMicrosoft(env, txt(d.credential, 6000), txt(d.nonce ?? '', 100, false)) : await verify(env, txt(d.credential, 4000), txt(d.nonce ?? '', 100, false)) }
+  try { id = microsoft ? await verifyMicrosoft(env, txt(d.credential, 6000), nonce) : await verify(env, txt(d.credential, 4000), nonce) }
   catch (e) {
     await run(env.DB, "INSERT INTO security_log(ts,kind,detail) VALUES(?,'login_failed',?)", now(), String((e as Error).message).slice(0, 100))
     await track(env, 'login_failed')
     throw e
+  }
+  if (microsoft) {
+    const linked = await one<{ user: string }>(env.DB, 'SELECT user FROM microsoft_identities WHERE sub=?', id.sub) ?? await find(env, id.sub)
+    if (d.link === true) {
+      need(req.headers.has('x-account'), 'أعيدوا فتح إعدادات الحساب قبل الربط', 409)
+      const current = await who(env, req)
+      need(!linked || linked.user === current.id, 'حساب Microsoft مرتبط بحساب نسج آخر', 409)
+      if (!linked) {
+        await run(env.DB, 'INSERT INTO microsoft_identities(sub,user) VALUES(?,?) ON CONFLICT DO NOTHING', id.sub, current.id)
+        const saved = await one<{ user: string }>(env.DB, 'SELECT user FROM microsoft_identities WHERE sub=?', id.sub)
+        need(saved?.user === current.id, 'لهذا الحساب ارتباط قائم. راجعوا إدارة نسج', 409)
+      }
+      return { body: { ok: true } }
+    }
+    need(linked, 'اربطوا حساب Microsoft من «جلسات حسابي» بعد الدخول إلى حسابكم في نسج أولًا.', 403)
+    const cookie = await start(env, req, linked.user)
+    await track(env, 'login_success', { actor: linked.user }); await active(env, linked.user)
+    return { body: { ok: true }, cookie }
   }
   const known = await find(env, id.sub)
   if (known) return signIn(env, req, known.user, id.email)
