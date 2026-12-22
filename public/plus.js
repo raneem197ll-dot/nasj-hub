@@ -619,7 +619,7 @@ function backdrop(){
  if(c&&c.dataset.for!==need){c.remove();c=null}
  if(need&&!c){c=scene('back');c.dataset.for=need;document.body.prepend(c)}
  document.documentElement.classList.toggle('nj-backed',!!need)
- gateNet(need==='gate')
+ gateNet(false)
 }
 // تفاصيل النادي: نشيل «إنجازات منشورة» والاهتمامات، ونطوي «مهامي»
 function clubDialog(){
