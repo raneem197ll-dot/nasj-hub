@@ -49,8 +49,8 @@ export async function verifyMicrosoft(env: Env, token: string, nonce: string): P
   if (!(body.exp > now() - 30) || !nonce || body.nonce !== nonce) throw bad()
   const who = String(body.oid ?? body.sub ?? '')
   need(who, 'تعذر التحقق من حساب مايكروسوفت', 401)
+  // Microsoft email is descriptive only. The stable provider identity is used for linking.
   const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : ''
-  need(/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email), 'حساب مايكروسوفت هذا بلا بريد. استخدموا حسابًا فيه بريد أو سجلوا بحساب Google', 422)
   return { sub: `ms:${tenant}:${who}`, email, name: String(body.name ?? '') }
 }
 
