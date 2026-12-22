@@ -1,5 +1,6 @@
 import { Env, Fail, need, now, one, run } from './http'
 import * as auth from './auth'
+import * as emailLogin from './email-login'
 import * as company from './company'
 import * as access from './access'
 import * as activities from './activities'
@@ -80,6 +81,7 @@ async function route(req: Request, env: Env): Promise<Response> {
   if (get && path === P + '/session') {
     const current = await maybe(env, req)
     const out: any = await portal.session(env, current)
+    out.emailLogin = emailLogin.enabled(env)
     out.hackathons = (await config.read(env)).features.hackathons.on
     // هل يوجد محتوى حقيقي منشور؟ عندها تُخفى أمثلة الرئيسية من نفسها
     out.real = {
@@ -91,6 +93,7 @@ async function route(req: Request, env: Env): Promise<Response> {
   }
   if (get && path === '/api/announcements') { const c = await config.read(env); return json({ items: c.notice ? [{ title: c.notice, body: '' }] : [], notice: c.notice, maintenance: c.maintenance }) }
   if (!get && path === P + '/auth/google') { const r = await auth.google(env, req, await body(req)); return json(r.body, 200, r.cookie ? { 'Set-Cookie': r.cookie } : {}) }
+  if (!get && path === P + '/auth/email') { const r = await auth.email(env, req, await body(req)); return json(r.body, 200, r.cookie ? { 'Set-Cookie': r.cookie } : {}) }
   if (!get && path === P + '/auth/manual') { const r = await auth.manual(env, req, await body(req)); return json(r.body, 200, r.cookie ? { 'Set-Cookie': r.cookie } : {}) }
   if (!get && ['/api/signup', '/api/login', P + '/recover'].includes(path)) throw new Fail(410, 'الدخول أصبح بحساب Google')
 
