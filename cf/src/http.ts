@@ -1,4 +1,4 @@
-export interface Env { DB: D1Database; NASJ_URL: string; GOOGLE_CLIENT_ID?: string; MICROSOFT_CLIENT_ID?: string; NASJ_FOUNDER_IDS?: string; COUNT_QUERIES?: string; FILES?: KVNamespace; ASSETS?: Fetcher; MFA_KEY?: string }
+export interface Env { DB: D1Database; NASJ_URL: string; GOOGLE_CLIENT_ID?: string; MICROSOFT_CLIENT_ID?: string; NASJ_FOUNDER_IDS?: string; COUNT_QUERIES?: string; FILES?: KVNamespace; ASSETS?: Fetcher; MFA_KEY?: string; RESEND_API_KEY?: string; NASJ_EMAIL_FROM?: string }
 export class Fail extends Error { constructor(public status: number, message: string) { super(message) } }
 export function need(ok: unknown, message = 'خارج نطاق صلاحياتك', status = 403): asserts ok { if (!ok) throw new Fail(status, message) }
 export function txt(v: unknown, max = 180, required = true): string {
